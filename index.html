@@ -1,0 +1,2720 @@
+
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوق شبراسندى</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { 
+             font-family: 'Cairo', sans-serif; 
+             background-color: #0f172a; 
+             color: #e2e8f0; 
+             font-weight: 600; 
+        }
+        
+        /* Dark Glassmorphism E-commerce styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        /* Dark Glassmorphism for modern feel */
+        .glass-header {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .ticker-wrap { width: 100%; overflow: hidden; background-color: rgba(15, 23, 42, 0.9); padding: 8px 0; color: #cbd5e1; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .ticker-move { display: inline-block; white-space: nowrap; padding-left: 100%; animation: ticker 20s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        
+        .product-card { transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.05); background: rgba(30, 41, 59, 0.5) !important; backdrop-filter: blur(10px); }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.15); }
+        .product-card.sold { opacity: 0.7; filter: grayscale(50%); }
+        .product-card.sold::after { content: 'نفذت الكمية'; position: absolute; top: 20px; left: -30px; transform: rotate(-45deg); background-color: rgba(239, 68, 68, 0.9); backdrop-filter: blur(4px); color: white; padding: 4px 30px; font-size: 0.8rem; font-weight: bold; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .product-card.pinned, .driver-card.pinned, .vote-card.pinned { border-top: 3px solid #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.15); }
+        
+        /* E-commerce bottom nav / FAB styles */
+        .add-product-fab { position: fixed; bottom: 24px; right: 24px; z-index: 100; }
+        .add-product-fab button { transition: all 0.3s ease; box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5); }
+        .add-product-fab button:active { transform: scale(0.95); }
+
+        .modal { transition: opacity 0.3s ease; }
+        .lightbox { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.85); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .lightbox.show { opacity: 1; visibility: visible; }
+        .lightbox-content { position: relative; max-width: 90vw; max-height: 85vh; }
+        .lightbox-image { width: 100%; height: 100%; object-fit: contain; }
+        .lightbox-close, .lightbox-prev, .lightbox-next { position: absolute; background: rgba(0,0,0,0.5); color: white; border: none; cursor: pointer; padding: 0.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .lightbox-close { top: 10px; left: 10px; }
+        .lightbox-prev { right: 10px; }
+        .lightbox-next { left: 10px; }
+        .lightbox-counter { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.5); color: white; padding: 5px 10px; border-radius: 12px; font-size: 0.9rem; }
+        .image-preview-item { position: relative; }
+        .remove-image-btn { position: absolute; top: -5px; left: -5px; background-color: rgba(220, 38, 38, 0.8); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; }
+        
+        .custom-alert { position: fixed; top: 0; left: 50%; transform: translateX(-50%); background-color: #28a745; color: white; padding: 15px 25px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 15px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.5s, top 0.5s; }
+        .custom-alert.error { background-color: #dc3545; }
+        .image-nav { position: absolute; top: 50%; transform: translateY(-50%); background-color: rgba(0,0,0,0.4); color: white; border: none; cursor: pointer; padding: 0.5rem; border-radius: 50%; opacity: 0; transition: opacity 0.2s; }
+        .product-card:hover .image-nav { opacity: 1; }
+        .image-nav.prev { left: 8px; }
+        .image-nav.next { right: 8px; }
+        
+        .nav-container { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+        .nav-container::-webkit-scrollbar { display: none; }
+        .nav-container ul { display: flex; flex-wrap: nowrap; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .nav-btn { font-weight: 600 !important; padding: 0.5rem 1.25rem !important; border-radius: 9999px !important; background-color: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.05) !important; transition: all 0.3s; backdrop-filter: blur(5px); }
+        .nav-btn:hover { background-color: rgba(255,255,255,0.1); color: #fff; }
+        .nav-btn.active-nav { background-color: rgba(59, 130, 246, 0.85) !important; color: white !important; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); border-color: rgba(59, 130, 246, 0.5) !important; }
+        
+        .btn-classic { padding: 8px 16px; font-size: 0.875rem; border-radius: 8px; font-weight: 600; transition: all 0.2s ease; }
+        .btn-classic:active { transform: scale(0.95); }
+        .price-tag { color: #60a5fa; font-weight: 800; font-size: 1.25rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .old-price { text-decoration: line-through; color: #64748b; font-size: 0.875rem; font-weight: normal; margin-right: 0.5rem; }
+
+        .vote-card { transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.05); background: rgba(30, 41, 59, 0.5) !important; backdrop-filter: blur(10px); }
+        .vote-bar-container { background-color: #334155; border-radius: 9999px; overflow: hidden; height: 20px; }
+        .vote-bar { background-color: #3b82f6; height: 100%; transition: width 0.5s ease-in-out; }
+        .voted { border: 2px solid #10b981 !important; }
+        
+        .article-card { grid-column: span 2 / span 2; border: 1px solid rgba(255, 255, 255, 0.05); background: rgba(30, 41, 59, 0.5) !important; backdrop-filter: blur(10px); }
+        .article-card .article-content { font-weight: 600; font-size: 1.1rem; line-height: 1.8; color: #cbd5e1; }
+        @media (min-width: 768px) { .article-card { grid-column: span 3 / span 3; } }
+        @media (min-width: 1024px) { .article-card { grid-column: span 4 / span 4; } }
+        
+        .news-loader { border: 8px solid #334155; border-top: 8px solid #38bdf8; border-radius: 50%; width: 60px; height: 60px; animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .ticker-text { animation: scroll-left 150s linear infinite; }
+        @keyframes scroll-left { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+        .draggable-item { cursor: grab; }
+        .draggable-item:active { cursor: grabbing; }
+        @keyframes countdown { from { width: 100%; } to { width: 0%; } }
+        
+        /* View Switcher Styles */
+        .view-btn { transition: all 0.3s ease; color: #94a3b8; }
+        .view-btn.active { background-color: rgba(59, 130, 246, 0.8); color: white; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        .view-btn:not(.active):hover { background-color: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
+
+        .glass-panel { background: rgba(30, 41, 59, 0.8) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08) !important; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3) !important; }
+.chat-widget { position: fixed; bottom: 90px; right: 24px; width: 350px; max-width: calc(100vw - 48px); background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; transform: translateY(120%); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 99; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+.chat-widget.active { transform: translateY(0); opacity: 1; }
+.chat-messages { height: 300px; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; scrollbar-width: thin; }
+.chat-msg { max-width: 80%; padding: 0.75rem 1rem; border-radius: 15px; font-size: 0.9rem; line-height: 1.4; }
+.chat-msg.admin { background: #3b82f6; color: white; align-self: flex-start; border-bottom-right-radius: 4px; }
+.chat-msg.user { background: #334155; color: #e2e8f0; align-self: flex-end; border-bottom-left-radius: 4px; }
+.bottom-nav-mobile { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,0.05); z-index: 90; padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 768px) { .bottom-nav-mobile { display: flex; justify-content: space-around; align-items: center; height: 65px; } .add-product-fab { bottom: 85px; right: 16px; } body { padding-bottom: 70px; } }
+.bottom-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.7rem; gap: 4px; width: 20%; transition: color 0.3s; }
+.bottom-nav-item.active { color: #3b82f6; }
+.bottom-nav-item i { font-size: 1.2rem; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen selection:bg-blue-500/30">
+<div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+
+    <div id="promoBar" class="hidden fixed top-0 left-0 right-0 z-[100] bg-red-600 text-white text-center p-2 transition-all duration-300 shadow-lg">
+        <a id="promoLink" href="https://applicationsouq.netlify.app/" target="_blank" class="font-bold">حمل تطبيقنا من هنا</a>
+    </div>
+
+    <header class="glass-header sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div id="header-title-container" class="flex items-center gap-3 cursor-pointer flex-row-reverse">
+                    <img id="headerImage" src="" class="h-10 w-10 rounded-full object-cover shadow-sm hidden">
+                    <h1 id="siteTitle" class="text-2xl md:text-3xl font-black text-blue-400 tracking-tight drop-shadow-lg">سوق<span class="text-white">شبراسندى</span></h1>
+                </div>
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <div class="relative hidden md:block w-64 mr-4">
+                        <input type="text" id="quickSearchInput" placeholder="ابحث عن منتجات..." class="w-full bg-slate-800/50 border border-slate-700 text-slate-100 placeholder-slate-400 text-sm rounded-full pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-slate-800 transition-all shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 top-2.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    </div>
+                    <button id="mobileSearchBtn" class="md:hidden p-2 rounded-full bg-slate-800/50 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    </button>
+                    <button id="controlPanelBtn" class="p-2 rounded-full bg-slate-800/50 hover:bg-slate-700 text-blue-400 hidden transition-colors border border-slate-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></button>
+                    <button id="logoutBtn" class="p-2 rounded-full bg-red-900/30 hover:bg-red-800/50 text-red-400 hidden transition-colors border border-red-900/50"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" /></svg></button>
+                </div>
+            </div>
+            
+            <div id="mobileSearchContainer" class="hidden mt-3 md:hidden">
+                <div class="relative w-full">
+                    <input type="text" id="mobileSearchInput" placeholder="ابحث عن منتجات..." class="w-full bg-slate-800/50 border border-slate-700 text-slate-100 placeholder-slate-400 text-sm rounded-full pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 top-2.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+            </div>
+            
+            <div class="nav-container mt-3 -mx-4 px-4"><ul id="nav-list"></ul></div>
+        </div>
+        <div id="categoryTickerWrap" class="ticker-wrap hidden"><div class="ticker-move"><span id="categoryTickerText"></span></div></div>
+        <div id="mainTickerWrap" class="ticker-wrap"><div id="tickerMove" class="ticker-move"><span>مرحباً بك في سوق شبراسندى، وجهتك الأولى لكل ما هو جديد ومميز.</span></div></div>
+    </header>
+
+    <main id="main-content" class="container mx-auto p-4 md:p-6 mt-6">
+        <!-- View Controls -->
+        <div id="view-controls-container" class="flex justify-end items-center gap-2 mb-4">
+            <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700 p-1 rounded-xl shadow-lg flex items-center">
+                <button data-view="grid" class="view-btn p-2 rounded-lg" title="عرض شبكي">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </button>
+                <button data-view="list" class="view-btn p-2 rounded-lg" title="عرض قائمة">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="vote-summary-container" class="mb-6 hidden"></div>
+        <div id="searchResultNotice" class="hidden mb-4 text-slate-300 bg-slate-800/60 backdrop-blur-md border border-slate-700 p-3 rounded-lg shadow-lg"></div>
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6"></div>
+        
+        <!-- News Section Container -->
+        <div id="news-container" class="hidden">
+             <div class="container mx-auto px-4 py-8 pb-20">
+                <header class="text-center mb-10">
+                    <h1 class="text-5xl md:text-6xl font-black text-slate-100 tracking-tighter uppercase flex justify-center items-center drop-shadow-md" dir="ltr">
+                        <span>Khaled</span>
+                        <span class="bg-red-600 text-white px-4 ml-2 rounded-md">News</span>
+                    </h1>
+                    <p class="text-slate-400 mt-4 text-lg">أخبار عالمية ومحلية</p>
+                    <p id="datetime" class="mt-4 text-xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300"></p>
+                </header>
+
+                <div id="newsLoader" class="flex justify-center items-center h-64">
+                    <div class="news-loader"></div>
+                </div>
+
+                <div id="newsErrorMessage" class="hidden text-center bg-yellow-900/50 border border-yellow-700 text-yellow-500 p-6 rounded-lg max-w-2xl mx-auto backdrop-blur-sm">
+                    <h3 class="font-bold text-xl mb-2">ملاحظة</h3>
+                    <p id="newsErrorText" class="text-lg"></p>
+                </div>
+
+                <main id="newsGrid" class="hidden grid grid-cols-1 gap-6">
+                    <!-- News articles will be inserted by JavaScript -->
+                </main>
+
+                <footer class="text-center mt-16 text-slate-500">
+                    <p>تطوير خالد محي الدين</p>                    <p>المصدر: سحب من مواقع إخبارية متعددة</p>
+                </footer>
+            </div>
+
+            <!-- News Ticker Bar -->
+            <div id="newsTickerWrapper" class="fixed bottom-0 left-0 w-full bg-slate-900/90 backdrop-blur-md h-12 overflow-hidden shadow-lg border-t border-sky-800/50 flex items-center z-40">
+                <div class="whitespace-nowrap">
+                     <p id="newsTickerContent" class="ticker-text text-sky-300 font-semibold"></p>
+                </div>
+            </div>
+
+            <!-- Update Notification -->
+            <div id="update-notice" class="fixed bottom-16 right-4 bg-sky-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-pulse z-20 border border-sky-400/50">
+                <span>                يتم التحديث كل 10 دقائق
+
+<nav class="bottom-nav-mobile">
+    <button class="bottom-nav-item active" id="navHomeBtn"><i class="fas fa-home"></i>الرئيسية</button>
+    <button class="bottom-nav-item" id="navSearchBtn"><i class="fas fa-search"></i>بحث</button>
+    <button class="bottom-nav-item text-blue-500" id="navAddBtn"><i class="fas fa-plus-circle text-2xl drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]"></i>إضافة</button>
+    <button class="bottom-nav-item" id="navChatBtn"><i class="fas fa-comment-dots"></i>رسائل</button>
+    <button class="bottom-nav-item hidden" id="navAdminBtn"><i class="fas fa-cog"></i>الإدارة</button>
+</nav>
+
+<div id="chatWidget" class="chat-widget">
+    <div class="bg-blue-600 p-4 flex justify-between items-center rounded-t-[19px]">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-headset text-xl text-white"></i>
+            <h3 class="font-bold text-white">تواصل مع الإدارة</h3>
+        </div>
+        <button id="closeChatBtn" class="text-white hover:text-red-200"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <form id="chatForm" class="p-3 border-t border-slate-700 bg-slate-800 flex gap-2 rounded-b-[19px]">
+        <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." class="flex-grow bg-slate-900 border border-slate-600 rounded-full px-4 py-2 text-white focus:outline-none focus:border-blue-500 text-sm" required>
+        <button type="submit" class="bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-500 flex-shrink-0"><i class="fas fa-paper-plane"></i></button>
+    </form>
+</div>
+
+<button id="chatToggleBtn" class="fixed bottom-24 left-6 z-[100] bg-slate-800 text-blue-400 p-4 rounded-full shadow-[0_0_20px_rgba(0,0,0,0.5)] hover:bg-slate-700 border border-slate-700 transition-transform hover:scale-110 hidden md:flex items-center justify-center">
+    <i class="fas fa-comment-dots text-2xl"></i>
+</button></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Updated FAB (E-commerce Sell Button) -->
+    <div id="fabContainer" class="add-product-fab">
+        <button id="fabButton" class="group flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-full px-4 py-3 shadow-[0_0_20px_rgba(59,130,246,0.6)] hover:shadow-[0_0_30px_rgba(59,130,246,0.8)] focus:outline-none focus:ring-4 focus:ring-blue-500/50">
+            <span id="fabIconContainer" class="bg-white/20 rounded-full p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+            </span>
+            <span id="fabText" class="font-bold text-sm hidden sm:inline-block pr-1">أضف إعلانك</span>
+        </button>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[1001] hidden opacity-0">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] p-6 w-full max-w-sm transform transition-all scale-95 glass-panel">
+            <h2 class="text-2xl font-bold mb-4 text-slate-100">تسجيل دخول المدير</h2>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label for="password" class="block text-sm font-medium text-slate-300">كلمة المرور</label>
+                    <input type="password" id="password" class="mt-1 block w-full px-3 py-2 bg-slate-900/50 border border-slate-600 text-white rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <p id="loginError" class="text-red-400 text-sm mb-4 hidden"></p>
+                <div class="flex justify-end space-x-2 space-x-reverse">
+                    <button type="button" id="cancelLogin" class="btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600">إلغاء</button>
+                    <button type="submit" class="btn-classic bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-900/50">دخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[1003] hidden opacity-0">
+        <div class="bg-slate-800/95 border border-slate-700 text-slate-100 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] w-full max-w-md flex flex-col max-h-[90vh] transform transition-all scale-95 glass-panel">
+            <h2 id="modalTitle" class="text-2xl font-bold p-6 border-b border-slate-700 flex-shrink-0">إضافة منتج جديد</h2>
+            <form id="productForm" class="overflow-y-auto p-6 space-y-4 bg-transparent">
+                <input type="hidden" id="productId" name="productId">
+                
+                <div class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <label id="productNameLabel" for="productName" class="block text-sm font-bold text-slate-200 mb-1">اسم المنتج <span class="text-red-500">*</span></label>
+                    <input type="text" id="productName" name="productName" placeholder="مثال: آيفون 13 برو ماكس بحالة الزيرو" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
+                </div>
+                
+                <div class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <label id="productCategoryLabel" for="productCategory" class="block text-sm font-bold text-slate-200 mb-1">القسم <span class="text-red-500">*</span></label>
+                    <select id="productCategory" name="productCategory" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer" required></select>
+                </div>
+                
+                <div class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <div class="flex justify-between items-end mb-1">
+                        <label id="productDescLabel" for="productDesc" class="block text-sm font-bold text-slate-200">التفاصيل <span class="text-red-500">*</span></label>
+                    </div>
+                    <textarea id="productDesc" name="productDesc" rows="4" placeholder="اكتب وصفاً دقيقاً لحالة المنتج ومواصفاته..." class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none" required></textarea>
+                    <div class="flex justify-end mt-2">
+                        <button type="button" id="generateAiContentBtn" class="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 p-2 rounded-md hover:bg-slate-800 transition-colors disabled:opacity-50" disabled>
+                            <svg id="ai-btn-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                            <svg id="ai-btn-spinner" class="animate-spin h-5 w-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span id="ai-btn-text">تحسين الوصف بالـ AI</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="authorNameContainer" class="hidden bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <label for="authorName" class="block text-sm font-bold text-slate-200 mb-1">اسم الكاتب (اختياري)</label>
+                    <input type="text" id="authorName" name="authorName" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="سيتم عرض 'مجهول' اذا ترك فارغاً">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div id="priceContainer" class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700 col-span-2 sm:col-span-1">
+                        <label for="productPrice" class="block text-sm font-bold text-slate-200 mb-1">السعر</label>
+                        <div class="relative">
+                            <input type="number" id="productPrice" name="productPrice" class="block w-full pl-12 pr-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="0">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-slate-300 font-bold bg-slate-700 px-2 py-1 rounded">ج.م</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="productPhoneContainer" class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700 col-span-2 sm:col-span-1">
+                        <label for="productPhone" class="block text-sm font-bold text-slate-200 mb-1">رقم الهاتف للتواصل <span class="text-red-500">*</span></label>
+                        <input type="tel" id="productPhone" name="productPhone" dir="ltr" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-right" placeholder="01xxxxxxxxx" required>
+                    </div>
+                </div>
+                
+                <div id="programLinksContainer" class="hidden space-y-4 bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <div>
+                        <label for="programDownloadLink" class="block text-sm font-bold text-slate-200 mb-1">رابط التحميل</label>
+                        <input type="url" id="programDownloadLink" name="programDownloadLink" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://example.com/download">
+                    </div>
+                    <div>
+                        <label for="programSourceLink" class="block text-sm font-bold text-slate-200 mb-1">رابط المصدر (اختياري)</label>
+                        <input type="url" id="programSourceLink" name="programSourceLink" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-800/80 text-white focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://example.com/source">
+                    </div>
+                </div>
+                
+                <div id="articleColorControls" class="hidden space-y-3 p-4 bg-slate-900/50 rounded-lg border border-slate-700">
+                    <h4 class="text-sm font-bold text-center text-slate-300">ألوان المقال</h4>
+                    <div class="flex items-center justify-between">
+                        <label for="titleColor" class="block text-sm font-medium text-slate-300">لون العنوان</label>
+                        <input type="color" id="titleColor" name="titleColor" value="#f8fafc" class="w-10 h-8 p-1 border border-slate-600 rounded bg-slate-800">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="contentColor" class="block text-sm font-medium text-slate-300">لون المقال</label>
+                        <input type="color" id="contentColor" name="contentColor" value="#cbd5e1" class="w-10 h-8 p-1 border border-slate-600 rounded bg-slate-800">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label for="backgroundColor" class="block text-sm font-medium text-slate-300">لون الخلفية</label>
+                        <input type="color" id="backgroundColor" name="backgroundColor" value="#1e293b" class="w-10 h-8 p-1 border border-slate-600 rounded bg-slate-800">
+                    </div>
+                </div>
+                
+                <div class="bg-slate-900/50 p-4 rounded-lg shadow-sm border border-slate-700">
+                    <label class="block text-sm font-bold text-slate-200 mb-2">صور المنتج</label>
+                    <div class="flex items-center justify-center w-full">
+                        <label for="productImageFiles" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-500 rounded-lg cursor-pointer bg-slate-800/50 hover:bg-slate-800 transition-colors">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <svg class="w-8 h-8 mb-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                <p class="mb-2 text-sm text-slate-400"><span class="font-semibold text-blue-400">اضغط لرفع الصور</span></p>
+                                <p class="text-xs text-slate-500">PNG, JPG حتى 5 صور</p>
+                            </div>
+                            <input type="file" id="productImageFiles" name="productImageFiles" multiple accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                    <div id="imagePreviewContainer" class="mt-3 grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-2 space-x-reverse p-6 border-t border-slate-700 bg-slate-800/50 rounded-b-lg flex-shrink-0">
+                <button type="button" id="cancelProduct" class="btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600">إلغاء</button>
+                <button type="submit" form="productForm" id="submitProductBtn" class="btn-classic bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-900/50">إضافة المنتج</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waslny Application Modal -->
+    <div id="waslnyApplicationModal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[1001] hidden opacity-0">
+        <div class="bg-slate-800/95 border border-slate-700 text-slate-100 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] p-6 w-full max-w-md transform transition-all scale-95 glass-panel">
+            <h2 class="text-2xl font-bold mb-4 border-b border-slate-700 pb-2">طلب انضمام لقائمة سائقي وصلني</h2>
+            <form id="waslnyApplicationForm">
+                <div class="mb-4">
+                    <label for="appName" class="block text-sm font-bold text-slate-200 mb-1">اسمك</label>
+                    <input type="text" id="appName" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-900/50 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="appVehicleType" class="block text-sm font-bold text-slate-200 mb-1">نوع المركبة (مثال: توكتوك، سيارة)</label>
+                    <input type="text" id="appVehicleType" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-900/50 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="appPhone" class="block text-sm font-bold text-slate-200 mb-1">رقم الهاتف للتواصل</label>
+                    <input type="tel" id="appPhone" dir="ltr" class="block w-full px-4 py-3 border border-slate-600 rounded-lg bg-slate-900/50 text-white text-right focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="appImage" class="block text-sm font-bold text-slate-200 mb-2">صورتك أو صورة المركبة</label>
+                    <input type="file" id="appImage" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-900/50 file:text-blue-400 hover:file:bg-blue-800/50" required>
+                </div>
+                <div class="flex justify-end space-x-2 space-x-reverse">
+                    <button type="button" id="cancelWaslnyApplication" class="btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600">إلغاء</button>
+                    <button type="submit" class="btn-classic bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-900/50">إرسال الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Control Panel Modal -->
+    <div id="controlPanelModal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[1001] hidden opacity-0">
+        <div class="bg-slate-800/95 border border-slate-700 text-slate-100 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] w-full max-w-7xl max-h-[90vh] flex flex-col transform transition-all scale-95 glass-panel">
+            <div class="flex justify-between items-center p-6 border-b border-slate-700">
+                <h2 class="text-2xl font-bold">لوحة التحكم</h2>
+                <button type="button" id="closeControlPanel" class="btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600">إغلاق</button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-6 scrollbar-thin">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: General & Header Settings -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">الإعلان المنبثق</h3>
+                            <div class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <div class="flex items-center justify-between">
+                                    <label for="popupVisible" class="block text-sm font-medium">إظهار الإعلان</label>
+                                    <input type="checkbox" id="popupVisible" class="h-5 w-5 rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900">
+                                </div>
+                                <div>
+                                    <label for="popupDuration" class="block text-sm font-medium mb-1">مدة الإعلان (ثواني): <span id="popupDurationValue" class="text-blue-400">5</span></label>
+                                    <input type="range" id="popupDuration" min="1" max="30" step="1" class="w-full accent-blue-500">
+                                </div>
+                                <div>
+                                    <label for="popupImageFile" class="block text-sm font-medium mb-1">صورة الإعلان</label>
+                                    <input type="file" id="popupImageFile" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-900/50 file:text-blue-400 hover:file:bg-blue-800/50">
+                                </div>
+                                <div class="flex items-center justify-center my-2">
+                                    <img id="popupImagePreview" src="" class="max-h-20 hidden rounded-md border border-slate-600">
+                                </div>
+                                <button id="savePopupSettings" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20">حفظ إعدادات الإعلان</button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">الشريط العلوي الترويجي</h3>
+                            <div class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <div class="flex items-center justify-between">
+                                    <label for="promoBarVisible" class="block text-sm font-medium">إظهار الشريط</label>
+                                    <input type="checkbox" id="promoBarVisible" class="h-5 w-5 rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900">
+                                </div>
+                                <div><label for="promoBarText" class="block text-sm font-medium mb-1">نص الشريط</label><input type="text" id="promoBarText" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500"></div>
+                                <div><label for="promoBarLink" class="block text-sm font-medium mb-1">الرابط</label><input type="url" id="promoBarLink" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500" dir="ltr"></div>
+                                <div><label for="promoBarColor" class="block text-sm font-medium mb-1">لون الخلفية</label><input type="color" id="promoBarColor" class="w-full h-10 p-1 bg-slate-800 border border-slate-600 rounded-md cursor-pointer"></div>
+                                <div><label for="promoBarSize" class="block text-sm font-medium mb-1">حجم الخط: <span id="promoBarSizeValue" class="text-blue-400">16</span>px</label><input type="range" id="promoBarSize" min="12" max="24" step="1" class="w-full accent-blue-500"></div>
+                                <button id="savePromoBarSettings" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20">حفظ إعدادات الشريط</button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">إدارة عامة</h3>
+                            <button id="manageProductsBtn" class="btn-classic w-full mb-3 bg-purple-600/80 text-white hover:bg-purple-600 border border-purple-500/50 shadow-lg shadow-purple-900/20">إدارة المنتجات</button>
+                            <p class="text-slate-300"><strong>إجمالي المنتجات:</strong> <span id="totalProducts" class="text-blue-400 font-bold text-lg ml-1">0</span></p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">المنتجات المعلقة</h3>
+                            <div id="pendingProductsList" class="space-y-3 max-h-64 overflow-y-auto p-3 bg-slate-900/50 border border-slate-700 rounded-xl scrollbar-thin">
+                                <p id="noPendingProducts" class="text-slate-500 text-center p-4">لا توجد منتجات معلقة.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">تخصيص الهيدر</h3>
+                            <div class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <div><label for="headerTitleText" class="block text-sm font-medium mb-1">اسم الموقع</label><input type="text" id="headerTitleText" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500"></div>
+                                <div><label for="headerTitleSize" class="block text-sm font-medium mb-1">حجم الخط: <span id="headerTitleSizeValue" class="text-blue-400">30</span>px</label><input type="range" id="headerTitleSize" min="16" max="48" step="1" class="w-full accent-blue-500"></div>
+                                <div><label for="headerTitleColor" class="block text-sm font-medium mb-1">لون الخط</label><input type="color" id="headerTitleColor" class="w-full h-10 p-1 bg-slate-800 border border-slate-600 rounded-md cursor-pointer"></div>
+                                <div><label for="headerImageFile" class="block text-sm font-medium mb-1">صورة الهيدر (شعار)</label><input type="file" id="headerImageFile" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-900/50 file:text-blue-400 hover:file:bg-blue-800/50"></div>
+                                <div class="flex items-center justify-center my-2"><img id="headerImagePreview" src="" class="max-h-20 hidden rounded-md border border-slate-600"></div>
+                                <div><label for="headerImagePosition" class="block text-sm font-medium mb-1">موضع الصورة</label><select id="headerImagePosition" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500 appearance-none"><option value="before">قبل العنوان</option><option value="after">بعد العنوان</option></select></div>
+                                <button id="saveHeaderSettings" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20">حفظ إعدادات الهيدر</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Ticker & Category Settings -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">الشريط الإخباري العلوي</h3>
+                            <div class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <div><label for="tickerText" class="block text-sm font-medium mb-1">نص الشريط</label><textarea id="tickerText" rows="3" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500 resize-none"></textarea></div>
+                                <div><label for="tickerSpeed" class="block text-sm font-medium mb-1">سرعة الشريط: <span id="tickerSpeedValue" class="text-blue-400">35</span>s</label><input type="range" id="tickerSpeed" min="10" max="60" step="1" class="w-full accent-blue-500"></div>
+                                <button id="saveTickerSettings" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20">حفظ</button>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">أشرطة الأقسام الإعلانية</h3>
+                            <div class="space-y-3 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <div>
+                                    <label for="categoryTickerSelect" class="block text-sm font-medium mb-1">اختر القسم للتعديل</label>
+                                    <select id="categoryTickerSelect" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500 appearance-none">
+                                        <option value="">-- اختر قسماً --</option>
+                                    </select>
+                                </div>
+                                <div id="categoryTickerEditor" class="pt-3 border-t border-slate-700 space-y-3 hidden">
+                                     <div>
+                                         <label class="block text-sm font-medium mb-1">نص الشريط</label>
+                                         <input type="text" id="cat-ticker-text-input" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500" placeholder="اترك الحقل فارغاً للإخفاء">
+                                     </div>
+                                     <div>
+                                         <label class="block text-sm font-medium mb-1">لون الخلفية</label>
+                                         <input type="color" id="cat-ticker-color-input" class="w-full h-10 p-1 bg-slate-800 border border-slate-600 rounded-md cursor-pointer">
+                                     </div>
+                                     <button id="save-cat-ticker-btn" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20">حفظ الشريط</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">إدارة الأقسام</h3>
+                            <div class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <p class="text-sm text-slate-400 mb-2">اسحب وأفلت لترتيب الأقسام.</p>
+                                <ul id="categoryManagementList" class="space-y-2"></ul>
+                                <div class="flex gap-2">
+                                    <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد" class="w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500">
+                                    <button id="addCategoryBtn" class="btn-classic bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap shadow-md">إضافة قسم</button>
+                                </div>
+                                <button id="saveSectionSettings" class="btn-classic w-full bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50 shadow-lg shadow-green-900/20 mt-2">حفظ الإعدادات</button>
+                                <div id="specialSectionsContainer" class="space-y-2 mt-4 border-t border-slate-700 pt-4">
+                                   <p class="text-sm font-bold text-slate-300">أقسام خاصة يمكن إضافتها:</p>
+                                   <div id="specialSectionsList" class="flex flex-wrap gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Waslny & Candidates Management -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">طلبات انضمام "وصلني"</h3>
+                            <div id="pendingWaslnyList" class="space-y-3 max-h-64 overflow-y-auto p-3 bg-slate-900/50 border border-slate-700 rounded-xl scrollbar-thin">
+                                <p id="noPendingWaslny" class="text-slate-500 text-center p-4">لا توجد طلبات انضمام.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">إدارة سائقي "وصلني"</h3>
+                            <form id="waslnyEditForm" class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <input type="hidden" id="waslnyId">
+                                <div><label for="driverName" class="block text-sm font-medium mb-1">اسم السائق</label><input type="text" id="driverName" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500" required></div>
+                                <div><label for="vehicleType" class="block text-sm font-medium mb-1">نوع المركبة</label><input type="text" id="vehicleType" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500" required></div>
+                                <div><label for="driverPhone" class="block text-sm font-medium mb-1">رقم الهاتف</label><input type="tel" id="driverPhone" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500 text-right" dir="ltr" required></div>
+                                <div><label for="driverImage" class="block text-sm font-medium mb-1">تغيير الصورة</label><input type="file" id="driverImage" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-900/50 file:text-blue-400 hover:file:bg-blue-800/50"></div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="submit" id="saveWaslnyBtn" class="btn-classic w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-lg shadow-blue-900/20">حفظ التعديلات</button>
+                                    <button type="button" id="clearWaslnyFormBtn" class="btn-classic w-full bg-slate-700 text-slate-300 hover:bg-slate-600">مسح النموذج</button>
+                                </div>
+                            </form>
+                            <div id="waslnyList" class="mt-4 space-y-2 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-3 text-blue-400">إدارة مرشحي "مجلس النواب 2025"</h3>
+                            <form id="candidateForm" class="space-y-4 p-4 bg-slate-900/50 border border-slate-700 rounded-xl">
+                                <input type="hidden" id="candidateId">
+                                <div><label for="candidateName" class="block text-sm font-medium mb-1">اسم المرشح</label><input type="text" id="candidateName" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500" required></div>
+                                <div><label for="candidateInfo" class="block text-sm font-medium mb-1">معلومات عن المرشح</label><textarea id="candidateInfo" rows="3" class="block w-full p-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:ring-blue-500 resize-none" required></textarea></div>
+                                <div><label for="candidateImage" class="block text-sm font-medium mb-1">صورة المرشح</label><input type="file" id="candidateImage" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-blue-900/50 file:text-blue-400 hover:file:bg-blue-800/50"></div>
+                                <button type="submit" id="saveCandidateBtn" class="btn-classic w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-lg shadow-blue-900/20">حفظ / تعديل مرشح</button>
+                            </form>
+                            <div id="candidateList" class="mt-4 space-y-2 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Management Modal -->
+    <div id="productManagementModal" class="modal fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-[1002] hidden opacity-0">
+        <div class="bg-slate-800/95 border border-slate-700 text-slate-100 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] p-6 w-full max-w-4xl transform transition-all scale-95 max-h-[90vh] flex flex-col glass-panel">
+            <h2 class="text-2xl font-bold mb-4 border-b border-slate-700 pb-2">إدارة المنتجات</h2>
+            <div class="relative mb-4">
+                <input type="text" id="productSearchInput" placeholder="ابحث عن منتج بالاسم..." class="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            </div>
+            <div id="productListContainer" class="flex-grow overflow-y-auto space-y-2 scrollbar-thin pr-2"></div>
+            <div class="flex justify-end mt-6 border-t border-slate-700 pt-4">
+                <button type="button" id="closeProductManagement" class="btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600 shadow-lg">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <div class="lightbox-content">
+            <img id="lightboxImage" src="" alt="صورة مكبرة للمنتج" class="lightbox-image rounded-lg shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+            <button id="lightboxPrev" class="lightbox-prev bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/10" title="السابق"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></button>
+            <button id="lightboxNext" class="lightbox-next bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/10" title="التالي"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button>
+            <span id="lightboxCounter" class="lightbox-counter bg-black/60 backdrop-blur-md border border-white/10"></span>
+        </div>
+        <button id="lightboxClose" class="lightbox-close bg-red-600/80 hover:bg-red-600 backdrop-blur-md border border-red-500/50" title="إغلاق"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+    </div>
+    
+    <div id="customAlert" class="custom-alert bg-green-600/90 backdrop-blur-md border border-green-500/50 shadow-[0_10px_30px_rgba(0,0,0,0.5)]"></div>
+
+    <!-- Popup Ad Modal -->
+    <div id="popupModal" class="modal fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[9999] hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-800/95 border border-slate-700 rounded-2xl shadow-[0_0_60px_rgba(0,0,0,0.8)] w-full max-w-md relative transform transition-transform duration-300 scale-95 glass-panel">
+            <button id="closePopupBtn" class="absolute -top-4 -right-4 bg-slate-800 rounded-full p-2 shadow-lg text-slate-300 hover:text-red-400 border border-slate-600 z-10 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div class="overflow-hidden rounded-t-xl bg-black/50">
+                <img id="popupImage" src="" alt="إعلان" class="w-full h-auto object-contain max-h-[70vh]">
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-1.5 bg-slate-700 rounded-b-xl overflow-hidden">
+                <div id="popupProgressBar" class="h-full bg-blue-500 shadow-[0_0_10px_#3b82f6]"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, where, getDocs, serverTimestamp, setDoc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Firebase and App Configuration ---
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "AIzaSyBsi2xuim7t3o0d7zai6z2qeUtm1zBuvTM", authDomain: "soqsho-3a4f9.firebaseapp.com", projectId: "soqsho-3a4f9", storageBucket: "soqsho-3a4f9.firebasestorage.app", messagingSenderId: "779091195749", appId: "1:779091195749:web:ab274aeb236ac5f354138c" };
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const productsCollectionPath = `/artifacts/${appId}/public/data/products`;
+        const waslnyCollectionPath = `/artifacts/${appId}/public/data/waslny`;
+        const candidatesCollectionPath = `/artifacts/${appId}/public/data/candidates`;
+        const programsCollectionPath = `/artifacts/${appId}/public/data/programs`;
+        const settingsCollectionPath = `/artifacts/${appId}/public/data/settings`;
+        const productsCollection = collection(db, productsCollectionPath);
+        const waslnyCollection = collection(db, waslnyCollectionPath);
+        const candidatesCollection = collection(db, candidatesCollectionPath);
+        const programsCollection = collection(db, programsCollectionPath);
+        const ADMIN_EMAIL = 'kh@gm.com';
+        const IMAGE_UPLOAD_API_KEY = 'b9cc00eeeba832e741afe573f110b27f';
+        const GEMINI_API_KEY = 'AIzaSyDac9luwQ2Q-_oWsmwfHr7mtpj8k6mKtjU';
+
+        // --- DOM Elements ---
+        const mainContent = document.getElementById('main-content');
+        const productGrid = document.getElementById('product-grid');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginModal = document.getElementById('loginModal');
+        const loginForm = document.getElementById('loginForm');
+        const cancelLogin = document.getElementById('cancelLogin');
+        const loginError = document.getElementById('loginError');
+        const productModal = document.getElementById('productModal');
+        const productForm = document.getElementById('productForm');
+        const cancelProduct = document.getElementById('cancelProduct');
+        const modalTitle = document.getElementById('modalTitle');
+        const submitProductBtn = document.getElementById('submitProductBtn');
+        const productImageFilesInput = document.getElementById('productImageFiles');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const controlPanelBtn = document.getElementById('controlPanelBtn');
+        const controlPanelModal = document.getElementById('controlPanelModal');
+        const closeControlPanel = document.getElementById('closeControlPanel');
+        const totalProductsSpan = document.getElementById('totalProducts');
+        const pendingProductsList = document.getElementById('pendingProductsList');
+        const noPendingProducts = document.getElementById('noPendingProducts');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const lightboxPrev = document.getElementById('lightboxPrev');
+        const lightboxNext = document.getElementById('lightboxNext');
+        const lightboxCounter = document.getElementById('lightboxCounter');
+        const mainTickerWrap = document.getElementById('mainTickerWrap');
+        const tickerMove = document.getElementById('tickerMove');
+        const tickerText = document.getElementById('tickerText');
+        const tickerSpeed = document.getElementById('tickerSpeed');
+        const tickerSpeedValue = document.getElementById('tickerSpeedValue');
+        const saveTickerSettings = document.getElementById('saveTickerSettings');
+        const generateAiContentBtn = document.getElementById('generateAiContentBtn');
+        const aiBtnIcon = document.getElementById('ai-btn-icon');
+        const aiBtnSpinner = document.getElementById('ai-btn-spinner');
+        const aiBtnText = document.getElementById('ai-btn-text');
+        const productNameInput = document.getElementById('productName');
+        const productDescInput = document.getElementById('productDesc');
+        const productNameLabel = document.getElementById('productNameLabel');
+        const productDescLabel = document.getElementById('productDescLabel');
+        const productPriceInput = document.getElementById('productPrice');
+        const priceContainer = document.getElementById('priceContainer');
+        const productCategorySelect = document.getElementById('productCategory');
+        const waslnyList = document.getElementById('waslnyList');
+        const fabButton = document.getElementById('fabButton');
+        const fabContainer = document.getElementById('fabContainer');
+        const fabIconContainer = document.getElementById('fabIconContainer');
+        const waslnyApplicationModal = document.getElementById('waslnyApplicationModal');
+        const waslnyApplicationForm = document.getElementById('waslnyApplicationForm');
+        const cancelWaslnyApplication = document.getElementById('cancelWaslnyApplication');
+        const pendingWaslnyList = document.getElementById('pendingWaslnyList');
+        const noPendingWaslny = document.getElementById('noPendingWaslny');
+        const siteTitle = document.getElementById('siteTitle');
+        const headerTitleContainer = document.getElementById('header-title-container');
+        const headerImage = document.getElementById('headerImage');
+        const headerTitleTextInput = document.getElementById('headerTitleText');
+        const headerTitleSizeInput = document.getElementById('headerTitleSize');
+        const headerTitleSizeValue = document.getElementById('headerTitleSizeValue');
+        const headerTitleColorInput = document.getElementById('headerTitleColor');
+        const headerImageFileInput = document.getElementById('headerImageFile');
+        const headerImagePreview = document.getElementById('headerImagePreview');
+        const headerImagePositionInput = document.getElementById('headerImagePosition');
+        const saveHeaderSettingsBtn = document.getElementById('saveHeaderSettings');
+        const productManagementModal = document.getElementById('productManagementModal');
+        const closeProductManagement = document.getElementById('closeProductManagement');
+        const manageProductsBtn = document.getElementById('manageProductsBtn');
+        const productSearchInput = document.getElementById('productSearchInput');
+        const quickSearchInput = document.getElementById('quickSearchInput');
+        const mobileSearchInput = document.getElementById('mobileSearchInput');
+        const mobileSearchBtn = document.getElementById('mobileSearchBtn');
+        const mobileSearchContainer = document.getElementById('mobileSearchContainer');
+        const searchResultNotice = document.getElementById('searchResultNotice');
+        const productListContainer = document.getElementById('productListContainer');
+        const categoryTickerWrap = document.getElementById('categoryTickerWrap');
+        const categoryTickerText = document.getElementById('categoryTickerText');
+        const categoryTickerSelect = document.getElementById('categoryTickerSelect');
+        const categoryTickerEditor = document.getElementById('categoryTickerEditor');
+        const catTickerTextInput = document.getElementById('cat-ticker-text-input');
+        const catTickerColorInput = document.getElementById('cat-ticker-color-input');
+        const saveCatTickerBtn = document.getElementById('save-cat-ticker-btn');
+        const navContainer = document.querySelector('.nav-container');
+        const navList = document.getElementById('nav-list');
+        const promoBarVisibleInput = document.getElementById('promoBarVisible');
+        const promoBarTextInput = document.getElementById('promoBarText');
+        const promoBarLinkInput = document.getElementById('promoBarLink');
+        const promoBarColorInput = document.getElementById('promoBarColor');
+        const promoBarSizeInput = document.getElementById('promoBarSize');
+        const promoBarSizeValue = document.getElementById('promoBarSizeValue');
+        const savePromoBarSettingsBtn = document.getElementById('savePromoBarSettings');
+        const candidateForm = document.getElementById('candidateForm');
+        const candidateList = document.getElementById('candidateList');
+        const waslnyEditForm = document.getElementById('waslnyEditForm');
+        const clearWaslnyFormBtn = document.getElementById('clearWaslnyFormBtn');
+        const saveSectionSettingsBtn = document.getElementById('saveSectionSettings');
+        const voteSummaryContainer = document.getElementById('vote-summary-container');
+        const categoryManagementList = document.getElementById('categoryManagementList');
+        const newCategoryNameInput = document.getElementById('newCategoryName');
+        const addCategoryBtn = document.getElementById('addCategoryBtn');
+        const authorNameContainer = document.getElementById('authorNameContainer');
+        const authorNameInput = document.getElementById('authorName');
+        const productPhoneContainer = document.getElementById('productPhoneContainer');
+        const productPhoneInput = document.getElementById('productPhone');
+        const articleColorControls = document.getElementById('articleColorControls');
+        const titleColorInput = document.getElementById('titleColor');
+        const contentColorInput = document.getElementById('contentColor');
+        const backgroundColorInput = document.getElementById('backgroundColor');
+        const viewControlsContainer = document.getElementById('view-controls-container');
+        const programLinksContainer = document.getElementById('programLinksContainer');
+        const programDownloadLinkInput = document.getElementById('programDownloadLink');
+        const programSourceLinkInput = document.getElementById('programSourceLink');
+        const specialSectionsList = document.getElementById('specialSectionsList');
+        const specialSectionsContainer = document.getElementById('specialSectionsContainer');
+
+    // --- Chat & Messages Elements ---
+    const chatWidget = document.getElementById('chatWidget');
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const closeChatBtn = document.getElementById('closeChatBtn');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const adminMessagesList = document.getElementById('adminMessagesList');
+    const noMessages = document.getElementById('noMessages');
+    const adminReplyForm = document.getElementById('adminReplyForm');
+    const adminReplyInput = document.getElementById('adminReplyInput');
+    const replySessionId = document.getElementById('replySessionId');
+    const replyingToText = document.getElementById('replyingToText');
+    
+    // Mobile Nav Elements
+    const navHomeBtn = document.getElementById('navHomeBtn');
+    const navSearchBtn = document.getElementById('navSearchBtn');
+    const navAddBtn = document.getElementById('navAddBtn');
+    const navChatBtn = document.getElementById('navChatBtn');
+    const navAdminBtn = document.getElementById('navAdminBtn');
+
+    // --- Popup Ad Elements ---
+        const popupModal = document.getElementById('popupModal');
+        const closePopupBtn = document.getElementById('closePopupBtn');
+        const popupImage = document.getElementById('popupImage');
+        const popupVisibleInput = document.getElementById('popupVisible');
+        const popupImageFileInput = document.getElementById('popupImageFile');
+        const popupImagePreview = document.getElementById('popupImagePreview');
+        const savePopupSettingsBtn = document.getElementById('savePopupSettings');
+        const popupDurationInput = document.getElementById('popupDuration');
+        const popupDurationValue = document.getElementById('popupDurationValue');
+        let popupTimeoutId = null;
+
+        // --- News Section Elements ---
+        const newsContainer = document.getElementById('news-container');
+        const newsGrid = document.getElementById('newsGrid');
+        const newsLoader = document.getElementById('newsLoader');
+        const newsErrorMessageContainer = document.getElementById('newsErrorMessage');
+        const newsErrorText = document.getElementById('newsErrorText');
+        const newsTickerContent = document.getElementById('newsTickerContent');
+        const datetimeElement = document.getElementById('datetime');
+        let isNewsFirstLoad = true;
+        let newsIntervalId = null;
+
+        // --- App State ---
+        let isAdmin = false;
+        let currentFilter = 'all';
+        let currentViewMode = 'grid'; // New state for view mode
+        let allProductsCache = [];
+        let allPublicProductsCache = []; // For global search
+        let categoryTickersCache = {};
+        let categoriesCache = [];
+        const SPECIAL_SECTIONS = ['وصلني', 'مجلس النواب 2025', 'الأخبار', 'البرامج', 'شأن عام', 'اعلام'];
+        let specialSectionsVisible = {};
+        let unsubscribePending, unsubscribeWaslny, unsubscribePendingWaslny, unsubscribePublic, unsubscribeHeader, unsubscribeTickers, unsubscribeCandidates, unsubscribeCategories, unsubscribeSectionSettings;
+
+        async function main() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                console.log("Authentication successful.");
+
+                initializeListeners();
+
+                onAuthStateChanged(auth, user => {
+                    if (user && user.email === ADMIN_EMAIL) {                        isAdmin = true;                    } else {                        isAdmin = false;                    }                                        logoutBtn.classList.toggle('hidden', !isAdmin);                    controlPanelBtn.classList.toggle('hidden', !isAdmin);                    if(navAdminBtn) navAdminBtn.classList.toggle('hidden', !isAdmin);                                        setViewMode(currentViewMode); // Set initial view
+
+                    [unsubscribePending, unsubscribeWaslny, unsubscribePendingWaslny, unsubscribeCandidates].forEach(unsub => unsub && unsub());
+
+                    if (isAdmin) {                        setupAdminMessagesListener();                        setupPendingProductsListener();                        setupWaslnyAdminListener();                        setupPendingWaslnyListener();                        setupCandidatesAdminListener();                    }                });
+
+            } catch (error) {
+                console.error("Initial Authentication failed", error);
+                productGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-red-400"><p class="text-lg">فشل المصادقة. لا يمكن تحميل البيانات.</p></div>`;
+            }
+        }
+
+        main(); 
+
+        let unsubscribeMessages;
+let guestSessionId = localStorage.getItem('guestSessionId');
+if (!guestSessionId) {
+guestSessionId = 'guest_' + Math.random().toString(36).substr(2, 9);
+localStorage.setItem('guestSessionId', guestSessionId);
+}
+
+    function setupGuestMessagesListener() {
+        const q = query(messagesCollection, where("sessionId", "==", guestSessionId));
+        onSnapshot(q, (snapshot) => {
+            if(!chatMessages) return;
+            chatMessages.innerHTML = '<div class="chat-msg admin">أهلاً بك في سوق شبراسندى! كيف يمكننا مساعدتك اليوم؟ يمكنك إرسال رسالة مباشرة وسنرد عليك.</div>';
+            let msgs = [];
+            snapshot.forEach(doc => msgs.push({ id: doc.id, ...doc.data() }));
+            msgs.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+            msgs.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `chat-msg ${msg.sender === 'admin' ? 'admin' : 'user'}`;
+                div.textContent = msg.text;
+                chatMessages.appendChild(div);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+    }
+
+    function setupAdminMessagesListener() {
+        if (unsubscribeMessages) unsubscribeMessages();
+        const q = query(messagesCollection);
+        unsubscribeMessages = onSnapshot(q, (snapshot) => {
+            if(!adminMessagesList || !noMessages) return;
+            adminMessagesList.innerHTML = '';
+            if(snapshot.empty) { noMessages.style.display = 'block'; return; }
+            noMessages.style.display = 'none';
+            
+            let sessions = {};
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (!sessions[data.sessionId]) sessions[data.sessionId] = [];
+                sessions[data.sessionId].push(data);
+            });
+
+            Object.keys(sessions).forEach(sessionId => {
+                sessions[sessionId].sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+                const lastMsg = sessions[sessionId][sessions[sessionId].length - 1];
+                const item = document.createElement('div');
+                item.className = 'p-3 bg-slate-800 rounded-lg border border-slate-600 cursor-pointer hover:bg-slate-700 transition-colors';
+                item.innerHTML = `<div class="flex justify-between"><span class="font-bold text-blue-400 text-sm">ضيف (${sessionId.slice(-4)})</span><span class="text-xs text-slate-400">${lastMsg.sender === 'admin' ? 'تم الرد' : 'جديد'}</span></div><p class="text-sm text-slate-300 truncate mt-1">${lastMsg.text}</p>`;
+                item.addEventListener('click', () => {
+                    replySessionId.value = sessionId;
+                    replyingToText.textContent = `الرد على: ضيف (${sessionId.slice(-4)})`;
+                    adminReplyForm.classList.remove('hidden');
+                    adminMessagesList.querySelectorAll('div').forEach(d => d.classList.remove('border-blue-500'));
+                    item.classList.add('border-blue-500');
+                });
+                adminMessagesList.appendChild(item);
+            });
+        });
+    }
+
+    if(chatToggleBtn) chatToggleBtn.addEventListener('click', () => chatWidget.classList.add('active'));
+    if(closeChatBtn) closeChatBtn.addEventListener('click', () => chatWidget.classList.remove('active'));
+    if(navChatBtn) navChatBtn.addEventListener('click', () => {
+        chatWidget.classList.toggle('active');
+        updateMobileNavStyles(navChatBtn);
+    });
+    
+    if(chatForm) chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if(!text) return;
+        chatInput.value = '';
+        await addDoc(messagesCollection, {
+            sessionId: guestSessionId,
+            text: text,
+            sender: 'user',
+            createdAt: serverTimestamp()
+        });
+    });
+
+    if(adminReplyForm) adminReplyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = adminReplyInput.value.trim();
+        const session = replySessionId.value;
+        if(!text || !session) return;
+        adminReplyInput.value = '';
+        await addDoc(messagesCollection, {
+            sessionId: session,
+            text: text,
+            sender: 'admin',
+            createdAt: serverTimestamp()
+        });
+        showCustomAlert('تم إرسال الرد للزائر بنجاح.');
+    });
+
+    function updateMobileNavStyles(activeBtn) {
+        document.querySelectorAll('.bottom-nav-item').forEach(btn => btn.classList.remove('active', 'text-blue-500'));
+        activeBtn.classList.add('active');
+        if(activeBtn === navAddBtn) activeBtn.classList.add('text-blue-500');
+    }
+    if(navHomeBtn) navHomeBtn.addEventListener('click', () => { updateMobileNavStyles(navHomeBtn); window.scrollTo({top: 0, behavior: 'smooth'}); });
+    if(navSearchBtn) navSearchBtn.addEventListener('click', () => { updateMobileNavStyles(navSearchBtn); if(mobileSearchBtn) mobileSearchBtn.click(); });
+    if(navAddBtn) navAddBtn.addEventListener('click', () => { updateMobileNavStyles(navAddBtn); if(fabButton) fabButton.click(); });
+    if(navAdminBtn) navAdminBtn.addEventListener('click', () => { updateMobileNavStyles(navAdminBtn); if(controlPanelBtn) controlPanelBtn.click(); });
+
+    function initializeListeners() {            setupGuestMessagesListener();            initializeCategoriesListener();            setupPublicContentListener(currentFilter);            setupCategoryTickerEditor();
+
+            const promoBarSettingsRef = doc(db, settingsCollectionPath, 'promoBar');
+            onSnapshot(promoBarSettingsRef, (doc) => {
+                const promoBar = document.getElementById('promoBar');
+                const header = document.querySelector('header');
+                if (doc.exists() && doc.data().visible) {
+                    const settings = doc.data();
+                    const promoLink = document.getElementById('promoLink');
+                    promoLink.textContent = settings.text || 'حمل تطبيقنا من هنا';
+                    promoLink.href = settings.link || '#';
+                    promoBar.style.backgroundColor = settings.color || '#dc2626';
+                    promoBar.style.fontSize = `${settings.size || 16}px`;
+                    promoBar.classList.remove('hidden');
+                    
+                    requestAnimationFrame(() => {
+                        header.style.top = `${promoBar.offsetHeight}px`;
+                    });
+                } else {
+                    promoBar.classList.add('hidden');
+                    header.style.top = '0px';
+                }
+            });
+
+            const tickerSettingsRef = doc(db, settingsCollectionPath, 'ticker');
+            onSnapshot(tickerSettingsRef, (doc) => {
+                if (doc.exists()) {
+                    const settings = doc.data();
+                    tickerMove.querySelector('span').textContent = settings.text;
+                    tickerMove.style.animationDuration = `${settings.speed}s`;
+                }
+            }, (error) => console.error("Permission error fetching ticker settings:", error));
+
+            const headerSettingsRef = doc(db, settingsCollectionPath, 'header');
+            onSnapshot(headerSettingsRef, (doc) => {
+                if (doc.exists()) {
+                    const settings = doc.data();
+                    siteTitle.textContent = settings.title || 'سوق شبراسندى';
+                    siteTitle.style.fontSize = `${settings.size || 30}px`;
+                    siteTitle.style.color = settings.color || '#60a5fa'; // Default blue for dark theme
+                    if (settings.imageUrl) {
+                        headerImage.src = settings.imageUrl;
+                        headerImage.classList.remove('hidden');
+                    } else {
+                        headerImage.classList.add('hidden');
+                    }
+                    headerTitleContainer.style.flexDirection = settings.imagePosition === 'after' ? 'row-reverse' : 'row';
+                }
+            }, (error) => console.error("Permission error fetching header settings:", error));
+
+            const categoryTickersRef = collection(db, settingsCollectionPath);
+            unsubscribeTickers = onSnapshot(categoryTickersRef, (snapshot) => {
+                snapshot.forEach(doc => {
+                    if (doc.id !== 'ticker' && doc.id !== 'header' && doc.id !== 'categories' && doc.id !== 'promoBar' && doc.id !== 'popupAd') {
+                        categoryTickersCache[doc.id] = doc.data();
+                    }
+                });
+                updateCategoryTicker(currentFilter);
+                const selectedCategory = categoryTickerSelect.value;
+                if (selectedCategory && categoryTickersCache[selectedCategory]) {
+                    catTickerTextInput.value = categoryTickersCache[selectedCategory].text || '';
+                    catTickerColorInput.value = categoryTickersCache[selectedCategory].color || '#0f172a';
+                }
+            }, (error) => console.error("Permission error fetching category tickers:", error));
+            
+            const popupAdRef = doc(db, settingsCollectionPath, 'popupAd');
+            onSnapshot(popupAdRef, (doc) => {
+                if (doc.exists() && doc.data().visible && doc.data().imageUrl) {
+                    const lastShown = localStorage.getItem('popupLastShown');
+                    const oneDay = 24 * 60 * 60 * 1000;
+                    if (!lastShown || (Date.now() - lastShown > oneDay)) {
+                        const duration = doc.data().duration || 5;
+                        showPopup(doc.data().imageUrl, duration);
+                    }
+                }
+            });
+        }
+
+        function initializeCategoriesListener() {
+            const categoriesDocRef = doc(db, settingsCollectionPath, 'categories');
+            unsubscribeCategories = onSnapshot(categoriesDocRef, async (docSnap) => {
+                if (docSnap.exists()) {
+                    categoriesCache = docSnap.data().list || [];
+                } else {
+                    const defaultCategories = ['الكل', 'جديد', 'مستعمل', 'عقارات وأراضي', 'اعلام', 'حرف', 'وصلني', 'شأن عام', 'مجلس النواب 2025', 'البرامج', 'الأخبار'];
+                    await setDoc(categoriesDocRef, { list: defaultCategories });
+                    categoriesCache = defaultCategories;
+                }
+                renderNavigation();
+                updateCategoryDropdowns();
+                renderCategoryManagementUI();
+            });
+        }
+        
+        function renderSpecialSectionsButtons() {
+            if (!specialSectionsList) return;
+            specialSectionsList.innerHTML = '';
+            const availableSpecialSections = SPECIAL_SECTIONS.filter(cat => !categoriesCache.includes(cat));
+            availableSpecialSections.forEach(cat => {
+                const button = document.createElement('button');
+                button.className = 'add-special-section-btn btn-classic bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap';
+                button.textContent = `+ ${cat}`;
+                button.dataset.category = cat;
+                specialSectionsList.appendChild(button);
+            });
+        }
+
+        function renderNavigation() {
+            navList.innerHTML = '';
+            
+            categoriesCache.forEach(categoryName => {
+                if (categoryName === 'الكل') return;
+
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.dataset.category = categoryName;
+                button.className = `nav-btn whitespace-nowrap ${categoryName === currentFilter ? 'active-nav' : ''}`;
+                button.textContent = categoryName;
+                li.appendChild(button);
+                navList.appendChild(li);
+            });
+            const allLi = document.createElement('li');
+            const allButton = document.createElement('button');
+            allButton.dataset.category = 'all';
+            allButton.className = `nav-btn whitespace-nowrap ${'all' === currentFilter ? 'active-nav' : ''}`;
+            allButton.textContent = 'الكل';
+            allLi.appendChild(allButton);
+            navList.prepend(allLi);
+        }
+
+        function updateCategoryDropdowns() {
+            const editableCategories = categoriesCache.filter(c => c !== 'الكل');
+            
+            productCategorySelect.innerHTML = '';
+            editableCategories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                productCategorySelect.appendChild(option);
+            });
+            
+            categoryTickerSelect.innerHTML = '<option value="">-- اختر قسماً --</option>';
+            categoriesCache.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                categoryTickerSelect.appendChild(option);
+            });
+        }
+
+        function renderCategoryManagementUI() {
+            if (!categoryManagementList) return;
+            categoryManagementList.innerHTML = '';
+            const editableCategories = categoriesCache.filter(c => c !== 'الكل');
+            editableCategories.forEach((category, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-2 p-2 bg-slate-800 border border-slate-700 rounded-md shadow-sm draggable-item';
+                li.draggable = true;
+                li.dataset.category = category;
+                li.dataset.index = index;
+                
+                li.innerHTML = `
+                    <i class="fa-solid fa-grip-lines text-slate-500"></i>
+                    <input type="text" value="${category}" class="category-name-input w-full p-1 bg-slate-900 border border-slate-600 rounded-md text-white focus:ring-blue-500" data-index="${index}">
+                    <button class="remove-category-btn text-red-400 hover:text-red-500" data-index="${index}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>
+                    </button>
+                `;
+                categoryManagementList.appendChild(li);
+            });
+            setupDragAndDrop();
+            renderSpecialSectionsButtons();
+        }
+
+        function setupDragAndDrop() {
+            const list = document.getElementById('categoryManagementList');
+            let draggingItem = null;
+
+            list.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('draggable-item')) {
+                    draggingItem = e.target;
+                    setTimeout(() => draggingItem.classList.add('opacity-50'), 0);
+                    e.dataTransfer.effectAllowed = 'move';
+                }
+            });
+            
+            list.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const targetItem = e.target.closest('.draggable-item');
+                if (targetItem && targetItem !== draggingItem) {
+                    const rect = targetItem.getBoundingClientRect();
+                    const next = (e.clientY - rect.top) / rect.height > 0.5;
+                    list.insertBefore(draggingItem, next && targetItem.nextSibling || targetItem);
+                }
+            });
+
+            list.addEventListener('dragend', () => {
+                if (draggingItem) {
+                    draggingItem.classList.remove('opacity-50');
+                    draggingItem = null;
+                }
+                updateCategoryOrderFromDOM();
+            });
+        }
+
+        function updateCategoryOrderFromDOM() {
+            const orderedCategories = Array.from(categoryManagementList.children).map(li => li.dataset.category);
+            categoriesCache = ['الكل', ...orderedCategories];
+        }
+
+        // --- News Section Functions ---
+        const newsTargetUrls = [
+            'https://www.youm7.com', 'https://www.almasryalyoum.com', 'https://www.shorouknews.com', 'https://www.cairo24.com',
+            'https://www.alarabiya.net', 'https://www.skynewsarabia.com', 'https://arabic.rt.com', 'https://aawsat.com',
+            'https://arabic.cnn.com', 'https://www.bbc.com/arabic', 'https://www.alwatan.com.sa', 'https://www.alquds.co.uk',
+            'https://www.aljazeera.net'
+        ];
+
+        async function news_scrapeSite(url) {
+            const proxyUrl = 'https://corsproxy.io/?';
+            const fetchUrl = proxyUrl + encodeURIComponent(url);
+            const response = await fetch(fetchUrl);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch ${url}`);
+            }
+            const htmlText = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, 'text/html');
+            const headlines = new Set();
+            const selectors = ['h1', 'h2', 'h3', 'a[title]', '.item-title', '.story-title', '.post-title', '.article-title'];
+            selectors.forEach(selector => {
+                doc.querySelectorAll(selector).forEach(element => {
+                    const text = element.textContent.trim();
+                    if (text && text.length > 25) {
+                        headlines.add({ text: text, source: new URL(url).hostname });
+                    }
+                });
+            });
+            return Array.from(headlines);
+        }
+
+        async function news_fetchAllNews() {
+            if (isNewsFirstLoad) {
+                newsLoader.style.display = 'flex';
+            }
+            newsGrid.style.display = 'none';
+            newsErrorMessageContainer.style.display = 'none';
+
+            const scrapePromises = newsTargetUrls.map(url => news_scrapeSite(url));
+            const results = await Promise.allSettled(scrapePromises);
+            
+            let allHeadlines = [];
+            results.forEach((result, index) => {
+                if (result.status === 'fulfilled') {
+                    allHeadlines = allHeadlines.concat(result.value);
+                } else {
+                    console.error(`Could not scrape ${newsTargetUrls[index]}:`, result.reason);
+                }
+            });
+
+            const uniqueHeadlines = Array.from(new Map(allHeadlines.map(item => [item.text, item])).values());
+
+            if (uniqueHeadlines.length > 0) {
+                news_displayNews(uniqueHeadlines);
+            } else {
+                news_showInfo("لم يتم العثور على أخبار حالياً من المصادر المتاحة. سيتم التحديث تلقائياً.");
+            }
+
+            if (isNewsFirstLoad) {
+                newsLoader.style.display = 'none';
+                isNewsFirstLoad = false;
+            }
+        }
+
+        function news_displayNews(headlines) {
+            newsGrid.innerHTML = '';
+             
+            if (newsTickerContent) {
+                const tickerText = headlines.map(item => item.text).join(' <span class="mx-4 text-sky-500">&bull;</span> ');
+                newsTickerContent.innerHTML = tickerText + ' <span class="mx-4 text-sky-500">&bull;</span> ' + tickerText;
+            }
+
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            const scrapedTime = now.toLocaleTimeString('ar-EG', timeOptions);
+            const dateOptions = { day: 'numeric', month: 'long' };
+            const scrapedDate = now.toLocaleDateString('ar-EG', dateOptions);
+
+            headlines.forEach(item => {
+                const articleCard = `
+                    <div class="article-card bg-slate-800/80 border border-slate-700 rounded-lg shadow-lg overflow-hidden flex flex-col" style="grid-column: span 4 / span 4;">
+                        <div class="p-4 flex flex-col flex-grow w-full">
+                            <h3 class="text-xl md:text-2xl font-bold mb-2 text-slate-100">${item.text}</h3>
+                            <div class="mt-auto pt-2 border-t border-slate-700 flex justify-between items-center text-sm text-slate-400">
+                                <span>المصدر: ${item.source.replace('www.', '')}</span>
+                                <span>${scrapedDate}, ${scrapedTime}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                newsGrid.insertAdjacentHTML('beforeend', articleCard);
+            });
+            newsGrid.style.display = 'grid';
+        }
+        
+        function news_showInfo(message) {
+            newsErrorText.textContent = message;
+            newsErrorMessageContainer.style.display = 'block';
+            newsLoader.style.display = 'none';
+            newsGrid.style.display = 'none';
+        }
+
+        function news_updateDateTime() {
+            if (datetimeElement) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                datetimeElement.textContent = now.toLocaleString('ar-EG', options);
+            }
+        }
+        
+        function startNewsService() {
+            if (newsIntervalId) return; // Already running
+            news_fetchAllNews();
+            news_updateDateTime();
+            newsIntervalId = setInterval(news_fetchAllNews, 600000); // Refresh news every 10 minutes
+            setInterval(news_updateDateTime, 1000); // Update clock every second
+        }
+        // --- End of News Section Functions ---
+
+        function showCustomAlert(message, isError = false) {
+            const alertBox = document.getElementById('customAlert');
+            alertBox.textContent = message;
+            if (isError) {
+                alertBox.classList.remove('bg-green-600/90', 'border-green-500/50');
+                alertBox.classList.add('bg-red-600/90', 'border-red-500/50');
+            } else {
+                alertBox.classList.add('bg-green-600/90', 'border-green-500/50');
+                alertBox.classList.remove('bg-red-600/90', 'border-red-500/50');
+            }
+            alertBox.style.opacity = '1';
+            alertBox.style.top = '20px';
+            setTimeout(() => { alertBox.style.opacity = '0'; alertBox.style.top = '0px'; }, 3000);
+        }
+
+        function openModal(modal) { modal.classList.remove('hidden'); setTimeout(() => { modal.classList.remove('opacity-0'); modal.querySelector('div').classList.remove('scale-95'); }, 10); }
+        function closeModal(modal) {
+            if (modal.id === 'productModal') productForm.reset();
+            if (modal.id === 'waslnyApplicationModal') waslnyApplicationForm.reset();
+            imagePreviewContainer.innerHTML = '';
+            newFilesToUpload = [];
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        if (headerTitleContainer) {
+            headerTitleContainer.addEventListener('click', () => {
+                if (!isAdmin) {
+                    openModal(loginModal);
+                }
+            });
+        }
+        if(cancelLogin) cancelLogin.addEventListener('click', () => closeModal(loginModal));
+        if(logoutBtn) logoutBtn.addEventListener('click', async () => { await signOut(auth); });
+        if(loginForm) loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await signInWithEmailAndPassword(auth, ADMIN_EMAIL, e.target.password.value);
+                closeModal(loginModal);
+            } catch (error) {
+                loginError.textContent = 'كلمة المرور غير صحيحة.';
+                loginError.classList.remove('hidden');
+            }
+        });
+        
+        if(controlPanelBtn) controlPanelBtn.addEventListener('click', async () => { 
+             await updateControlPanel(); 
+             openModal(controlPanelModal); 
+         });
+        if(closeControlPanel) closeControlPanel.addEventListener('click', () => closeModal(controlPanelModal));
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === mode);
+            });
+            setupPublicContentListener(currentFilter);
+        }
+
+        viewControlsContainer.addEventListener('click', (e) => {
+            const button = e.target.closest('.view-btn');
+            if (button && button.dataset.view) {
+                setViewMode(button.dataset.view);
+            }
+        });
+
+        // Global search variables
+        function handleSearch(searchTerm) {
+            if (!searchTerm.trim()) {
+                searchResultNotice.classList.add('hidden');
+                setupPublicContentListener(currentFilter); // Revert to current category
+                return;
+            }
+            
+            // Fetch all products if cache is empty
+            if(allPublicProductsCache.length === 0) {
+                 getDocs(query(productsCollection, where("status", "==", "approved"))).then(snapshot => {
+                     allPublicProductsCache = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                     executeSearch(searchTerm);
+                 });
+            } else {
+                 executeSearch(searchTerm);
+            }
+        }
+
+        function executeSearch(searchTerm) {
+            const term = searchTerm.toLowerCase();
+            const filtered = allPublicProductsCache.filter(p => 
+                (p.name && p.name.toLowerCase().includes(term)) || 
+                (p.description && p.description.toLowerCase().includes(term))
+            );
+            
+            searchResultNotice.textContent = `نتائج البحث عن: "${searchTerm}" (${filtered.length} نتيجة)`;
+            searchResultNotice.classList.remove('hidden');
+            
+            // Hide special sections when searching
+            newsContainer.classList.add('hidden');
+            voteSummaryContainer.classList.add('hidden');
+            productGrid.classList.remove('hidden');
+            viewControlsContainer.style.display = 'flex';
+            
+            // Remove active state from nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+            
+            renderProducts(filtered);
+        }
+
+        // Bind search inputs
+        if (quickSearchInput) {
+            quickSearchInput.addEventListener('input', (e) => {
+                handleSearch(e.target.value);
+            });
+        }
+        if (mobileSearchInput) {
+            mobileSearchInput.addEventListener('input', (e) => {
+                handleSearch(e.target.value);
+            });
+        }
+        
+        // Mobile search toggle
+        if (mobileSearchBtn) {
+            mobileSearchBtn.addEventListener('click', () => {
+                mobileSearchContainer.classList.toggle('hidden');
+                if (!mobileSearchContainer.classList.contains('hidden')) {
+                    mobileSearchInput.focus();
+                }
+            });
+        }
+
+        function setupPublicContentListener(filter = 'all') {
+            if (unsubscribePublic) unsubscribePublic();
+            productGrid.innerHTML = ''; 
+            voteSummaryContainer.innerHTML = '';
+            voteSummaryContainer.classList.add('hidden');
+            
+            let fabIsHidden = false;
+            let gridClass = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6';
+            let specialView = false;
+            
+            if (filter === 'الأخبار') {
+                specialView = true;
+                fabIsHidden = true;
+                productGrid.classList.add('hidden');
+                newsContainer.classList.remove('hidden');
+                startNewsService();
+            } else {
+                productGrid.classList.remove('hidden');
+                newsContainer.classList.add('hidden');
+            }
+
+            if (filter === 'وصلني') {
+                specialView = true;
+                fabIsHidden = false;
+                gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'; // Adjust for waslny
+                const q = query(waslnyCollection, where("status", "==", "approved"));
+                unsubscribePublic = onSnapshot(q, (snapshot) => renderWaslny(snapshot, 'public'), (error) => {
+                    console.error("Permission error fetching public waslny list:", error);
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-red-400">خطأ في الأذونات.</p>`;
+                });
+            } else if (filter === 'مجلس النواب 2025') {
+                specialView = true;
+                fabIsHidden = true;
+                gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'; // Adjust for candidates
+                unsubscribePublic = onSnapshot(candidatesCollection, (snapshot) => renderCandidates(snapshot), (error) => {
+                    console.error("Permission error fetching candidates:", error);
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-red-400">خطأ في تحميل بيانات المرشحين.</p>`;
+                });
+            } else if (filter === 'شأن عام' || filter === 'اعلام') {
+                specialView = true;
+                fabIsHidden = false;
+                gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'; // Force grid for articles
+                const q = query(productsCollection, where("status", "==", "approved"), where("category", "==", filter));
+                unsubscribePublic = onSnapshot(q, (snapshot) => {
+                    renderArticles(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                }, (error) => {
+                    console.error("Permission error fetching articles:", error);
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-red-400">خطأ في الأذونات.</p>`;
+                });
+            } else if (filter === 'البرامج') {
+                specialView = true;
+                fabIsHidden = false;
+                gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'; // Adjust for programs
+                const q = query(programsCollection);
+                unsubscribePublic = onSnapshot(q, (snapshot) => {
+                    renderPrograms(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                }, (error) => {
+                    console.error("Permission error fetching programs:", error);
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-red-400">خطأ في الأذونات.</p>`;
+                });
+            } else if (filter !== 'الأخبار') {
+                fabIsHidden = false;
+                let q;
+                if (filter === 'all') {
+                    q = query(productsCollection, where("status", "==", "approved"));
+                } else { 
+                    q = query(productsCollection, where("status", "==", "approved"), where("category", "==", filter));
+                }
+                unsubscribePublic = onSnapshot(q, (snapshot) => {
+                    let productsCache = [];
+                    snapshot.forEach((doc) => productsCache.push({ id: doc.id, ...doc.data() }));
+                    renderProducts(productsCache);
+                }, (error) => {
+                    console.error("Permission error fetching products:", error);
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-red-400">خطأ في الأذونات.</p>`;
+                });
+            }
+            
+            productGrid.className = gridClass;
+            viewControlsContainer.style.display = specialView ? 'none' : 'flex';
+            fabContainer.classList.toggle('hidden', fabIsHidden);
+        }
+
+        function setupPendingProductsListener() {
+            if (unsubscribePending) unsubscribePending();
+            const q = query(productsCollection, where("status", "==", "pending"));
+            unsubscribePending = onSnapshot(q, (snapshot) => {
+                if(!pendingProductsList || !noPendingProducts) return;
+                pendingProductsList.innerHTML = '';
+                noPendingProducts.style.display = snapshot.empty ? 'block' : 'none';
+                snapshot.forEach(doc => {
+                    const product = { id: doc.id, ...doc.data() };
+                    const item = document.createElement('div');
+                    item.className = 'p-3 border border-slate-700 rounded-md bg-slate-800 flex justify-between items-center';
+                    item.innerHTML = `<div><p class="font-bold text-slate-200">${product.name}</p><p class="text-sm text-slate-400">${product.category}</p></div><div class="flex space-x-2 space-x-reverse"><button class="approve-btn btn-classic bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50" data-id="${product.id}">موافقة</button><button class="delete-btn btn-classic bg-red-600/80 text-white hover:bg-red-600 border border-red-500/50" data-id="${product.id}" data-type="product">رفض</button></div>`;
+                    pendingProductsList.appendChild(item);
+                });
+            }, (error) => console.error("Permission error fetching pending products:", error));
+        }
+
+        function setupWaslnyAdminListener() {
+            if (unsubscribeWaslny) unsubscribeWaslny();
+            const q = query(waslnyCollection, where("status", "==", "approved"));
+            unsubscribeWaslny = onSnapshot(q, (snapshot) => renderWaslny(snapshot, 'admin'), (error) => console.error("Permission error fetching waslny list for admin:", error));
+        }
+
+        function setupPendingWaslnyListener() {
+            if (unsubscribePendingWaslny) unsubscribePendingWaslny();
+            const q = query(waslnyCollection, where("status", "==", "pending"));
+            unsubscribePendingWaslny = onSnapshot(q, (snapshot) => {
+                if(!pendingWaslnyList || !noPendingWaslny) return;
+                pendingWaslnyList.innerHTML = '';
+                noPendingWaslny.style.display = snapshot.empty ? 'block' : 'none';
+                snapshot.forEach(doc => {
+                    const vehicle = { id: doc.id, ...doc.data() };
+                    const item = document.createElement('div');
+                    item.className = 'p-3 border border-slate-700 rounded-md bg-slate-800 flex justify-between items-center';
+                    item.innerHTML = `<div><p class="font-bold text-slate-200">${vehicle.driverName}</p><p class="text-sm text-slate-400">${vehicle.vehicleType}</p></div><div class="flex space-x-2 space-x-reverse"><button class="approve-waslny-btn btn-classic bg-green-600/80 text-white hover:bg-green-600 border border-green-500/50" data-id="${vehicle.id}">موافقة</button><button class="delete-btn btn-classic bg-red-600/80 text-white hover:bg-red-600 border border-red-500/50" data-id="${vehicle.id}" data-type="waslny">رفض</button></div>`;
+                    pendingWaslnyList.appendChild(item);
+                });
+            }, (error) => console.error("Permission error fetching pending waslny:", error));
+        }
+        
+        function setupCandidatesAdminListener() {
+            if (unsubscribeCandidates) unsubscribeCandidates();
+            unsubscribeCandidates = onSnapshot(candidatesCollection, (snapshot) => {
+                renderCandidatesAdmin(snapshot);
+            }, (error) => console.error("Permission error fetching candidates for admin:", error));
+        }
+
+        function renderProducts(products) {
+            productGrid.innerHTML = '';
+            if (products.length === 0) {
+                productGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"><svg class="w-16 h-16 mb-4 text-slate-600 drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg><p class="text-lg">لا توجد منتجات مطابقة بحثك حالياً.</p></div>`;
+                return;
+            }
+            products.sort((a, b) => (b.isPinned || 0) - (a.isPinned || 0) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                const hasImages = Array.isArray(product.images) && product.images.length > 0;
+                const mainImage = hasImages ? product.images[0] : 'https://placehold.co/600x400/1e293b/94a3b8?text=لا+توجد+صورة';
+                const priceHTML = product.price ? `<div class="mt-2 price-tag text-blue-400 drop-shadow-md">${isNaN(product.price) ? product.price : `${product.price} <span class="text-sm text-slate-400 font-normal">ج.م</span>`}</div>` : '';
+                const whatsappUrl = `https://wa.me/2${product.phone.replace(/[^0-9]/g, '')}`;
+                const dateAdded = product.createdAt ? new Date(product.createdAt.seconds * 1000).toLocaleDateString('ar-EG', {month: 'short', day: 'numeric'}) : '';
+
+                if (currentViewMode === 'grid') {
+                    card.className = `product-card bg-slate-800/80 rounded-2xl overflow-hidden relative flex flex-col ${product.sold ? 'sold' : ''} ${product.isPinned ? 'pinned' : ''}`;
+                    card.dataset.images = JSON.stringify(product.images || []);
+                    card.dataset.currentImageIndex = "0";
+                    let imageNavButtons = hasImages && product.images.length > 1 ? `<button class="image-nav next bg-black/50 text-white hover:bg-black/70 shadow-sm"><svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg></button><button class="image-nav prev bg-black/50 text-white hover:bg-black/70 shadow-sm"><svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg></button><div class="absolute bottom-2 right-2 bg-black/70 text-slate-300 text-xs px-2 py-1 rounded-full"><i class="far fa-images mr-1"></i> ${product.images.length}</div>` : '';
+                    let adminControlsHTML = isAdmin ? `
+                        <div class="border-t border-slate-700 mt-3 pt-3">
+                            <div class="flex justify-between items-center mb-2">
+                                <button class="edit-btn p-1.5 text-slate-400 hover:text-blue-400 hover:bg-slate-700 rounded transition-colors" data-id="${product.id}" title="تعديل"><svg class="pointer-events-none h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></button>
+                                <button class="delete-btn p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-700 rounded transition-colors" data-id="${product.id}" data-type="product" title="حذف"><svg class="pointer-events-none h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button class="mark-sold-btn text-xs py-1.5 rounded ${product.sold ? 'bg-orange-900/50 text-orange-400 hover:bg-orange-800/50 border border-orange-700/50' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}" data-id="${product.id}" data-sold="${product.sold}">${product.sold ? 'متاح' : 'مباع'}</button>
+                                <button class="pin-btn text-xs py-1.5 rounded ${product.isPinned ? 'bg-blue-900/50 text-blue-400 hover:bg-blue-800/50 border border-blue-700/50' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}" data-id="${product.id}" data-pinned="${product.isPinned || false}">${product.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
+                            </div>
+                        </div>` : '';
+                    card.innerHTML = `<div class="relative pt-[100%]"><img src="${mainImage}" alt="${product.name}" class="absolute inset-0 w-full h-full object-cover cursor-pointer product-image transition-transform duration-500 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e293b/94a3b8?text=خطأ+في+الصورة';">${imageNavButtons}</div><div class="p-3 md:p-4 flex flex-col flex-grow"><div class="flex justify-between items-start mb-1"><h3 class="text-sm md:text-base font-bold text-slate-100 drop-shadow-sm line-clamp-2 leading-tight">${product.name}</h3></div><div class="text-xs text-slate-400 mb-2 flex items-center gap-1"><i class="far fa-clock"></i> ${dateAdded}</div><p class="text-slate-300 text-xs md:text-sm mb-3 flex-grow line-clamp-2">${product.description}</p><div class="mt-auto">${priceHTML}<div class="mt-3 grid grid-cols-2 gap-2">
+                        <a href="${whatsappUrl}" target="_blank" class="btn-classic flex items-center justify-center w-full bg-green-500/20 text-green-400 hover:bg-green-500 hover:text-white border border-green-500/30 col-span-1 transition-all"><i class="fab fa-whatsapp ml-1 text-lg"></i><span class="text-xs font-bold">واتساب</span></a>
+                        <a href="tel:${product.phone}" class="btn-classic flex items-center justify-center w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-lg shadow-blue-900/20 col-span-1 transition-all"><i class="fas fa-phone-alt ml-1 text-sm"></i><span class="text-xs font-bold">اتصال</span></a>
+                        </div>${adminControlsHTML}</div></div>`;
+                } else { // List View
+                    card.className = `product-card bg-slate-800/80 rounded-2xl overflow-hidden flex items-center gap-4 p-4 ${product.sold ? 'sold' : ''} ${product.isPinned ? 'pinned' : ''}`;
+                    let adminControlsHTML = isAdmin ? `
+                        <div class="flex flex-col gap-2 self-start flex-shrink-0">
+                            <div class="flex gap-2">
+                                <button class="edit-btn p-2 text-slate-400 hover:text-blue-400 bg-slate-700/50 hover:bg-slate-700 rounded-lg transition-colors" data-id="${product.id}" title="تعديل"><svg class="pointer-events-none h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></button>
+                                <button class="delete-btn p-2 text-slate-400 hover:text-red-400 bg-slate-700/50 hover:bg-slate-700 rounded-lg transition-colors" data-id="${product.id}" data-type="product" title="حذف"><svg class="pointer-events-none h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg></button>
+                            </div>
+                            <button class="mark-sold-btn text-xs py-1.5 rounded ${product.sold ? 'bg-orange-900/50 text-orange-400 border border-orange-700/50' : 'bg-slate-700 text-slate-300'}" data-id="${product.id}" data-sold="${product.sold}">${product.sold ? 'متاح' : 'مباع'}</button>
+                            <button class="pin-btn text-xs py-1.5 rounded ${product.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'}" data-id="${product.id}" data-pinned="${product.isPinned || false}">${product.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
+                        </div>` : '';
+                    card.innerHTML = `
+                        <img src="${mainImage}" alt="${product.name}" class="w-24 h-24 md:w-32 md:h-32 object-cover rounded-xl flex-shrink-0 cursor-pointer product-image shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/400x400/1e293b/94a3b8?text=خطأ';">
+                        <div class="flex-grow self-start">
+                            <h3 class="text-lg font-bold text-slate-100">${product.name}</h3>
+                            <p class="text-slate-400 text-xs md:text-sm mt-1 max-h-12 overflow-hidden line-clamp-2">${product.description}</p>
+                            ${priceHTML}
+                            <div class="mt-3 flex items-center gap-2">
+                                <a href="tel:${product.phone}" class="btn-classic flex-grow flex items-center justify-center bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50"><i class="fas fa-phone-alt ml-1"></i><span class="hidden sm:inline font-bold">اتصال</span></a>
+                                <a href="${whatsappUrl}" target="_blank" class="btn-classic flex-grow flex items-center justify-center bg-green-500/20 text-green-400 hover:bg-green-500 hover:text-white border border-green-500/30"><i class="fab fa-whatsapp ml-1 text-lg"></i><span class="hidden sm:inline font-bold">واتساب</span></a>
+                            </div>
+                        </div>
+                        ${adminControlsHTML}
+                    `;
+                }
+                productGrid.appendChild(card);
+            });
+        }
+
+        function renderPrograms(programs) {
+            productGrid.innerHTML = '';
+            if (programs.length === 0) {
+                productGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"><p class="text-lg">لا توجد برامج في هذا القسم حالياً.</p></div>`;
+                return;
+            }
+            
+            programs.sort((a, b) => (b.isPinned || 0) - (a.isPinned || 0) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+            programs.forEach(program => {
+                const card = document.createElement('div');
+                const hasImages = Array.isArray(program.images) && program.images.length > 0;
+                const mainImage = hasImages ? program.images[0] : 'https://placehold.co/600x400/1e293b/94a3b8?text=صورة+البرنامج';
+
+                card.className = `product-card bg-slate-800/80 rounded-2xl overflow-hidden flex flex-col ${program.isPinned ? 'pinned' : ''}`;
+                card.dataset.images = JSON.stringify(program.images || []);
+                card.dataset.currentImageIndex = "0";
+
+                let imageNavButtons = hasImages && program.images.length > 1 ? `<button class="image-nav next bg-black/50 hover:bg-black/70 text-white shadow-sm"><i class="fas fa-chevron-right pointer-events-none"></i></button><button class="image-nav prev bg-black/50 hover:bg-black/70 text-white shadow-sm"><i class="fas fa-chevron-left pointer-events-none"></i></button>` : '';
+
+                let adminControlsHTML = isAdmin ? `
+                    <div class="border-t border-slate-700 mt-3 pt-3 flex justify-around items-center">
+                        <button class="edit-btn p-2 text-slate-400 hover:text-blue-400 transition-colors" data-id="${program.id}" data-category="البرامج" title="تعديل"><svg class="pointer-events-none h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></button>
+                        <button class="delete-btn p-2 text-slate-400 hover:text-red-400 transition-colors" data-id="${program.id}" data-type="program">حذف</button>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 mt-2">
+                         <button class="pin-btn btn-classic w-full ${program.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'} flex items-center justify-center gap-1" data-id="${program.id}" data-pinned="${program.isPinned || false}"><i class="fas fa-thumbtack text-sm"></i><span>${program.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</span></button>
+                    </div>` : '';
+
+                card.innerHTML = `
+                    <div class="relative pt-[60%]">
+                        <img src="${mainImage}" alt="${program.name}" class="absolute inset-0 w-full h-full object-cover cursor-pointer product-image" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e293b/94a3b8?text=خطأ+في+الصورة';">
+                        ${imageNavButtons}
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-xl font-bold text-slate-100 mb-2">${program.name}</h3>
+                        <p class="text-slate-400 text-sm mb-4 flex-grow">${program.description}</p>
+                        <div class="mt-auto pt-3 grid grid-cols-2 gap-2 border-t border-slate-700/50">
+                            <a href="${program.downloadLink}" target="_blank" class="btn-classic flex items-center justify-center w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 col-span-1 shadow-md">
+                                <i class="fas fa-download ml-2"></i><span>تحميل</span>
+                            </a>
+                            ${program.sourceLink ? `
+                            <a href="${program.sourceLink}" target="_blank" class="btn-classic flex items-center justify-center w-full bg-slate-700 text-slate-200 hover:bg-slate-600 border border-slate-600 col-span-1">
+                                <i class="fas fa-code ml-2"></i><span>المصدر</span>
+                            </a>` : ''}
+                        </div>
+                        ${adminControlsHTML}
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+        }
+
+        function renderArticles(articles) {
+            productGrid.innerHTML = '';
+            if (articles.length === 0) {
+                productGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"><p class="text-lg">لا توجد مقالات في هذا القسم حالياً.</p></div>`;
+                return;
+            }
+            articles.sort((a, b) => (b.isPinned || 0) - (a.isPinned || 0) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+            articles.forEach(article => {
+                const card = document.createElement('div');
+                card.className = `article-card rounded-2xl shadow-lg overflow-hidden flex flex-col md:flex-row ${article.isPinned ? 'pinned' : ''}`;
+                
+                const cardBg = article.backgroundColor === '#ffffff' ? '#1e293b' : article.backgroundColor;
+                const cardText = article.contentColor === '#374151' ? '#cbd5e1' : article.contentColor;
+                const cardTitle = article.titleColor === '#1f2937' ? '#f8fafc' : article.titleColor;
+
+                card.style.backgroundColor = cardBg;
+
+                const hasImages = Array.isArray(article.images) && article.images.length > 0;
+                const mainImage = hasImages ? article.images[0] : 'https://placehold.co/600x400/1e293b/94a3b8?text=شأن+عام';
+                const authorText = article.authorName ? `بقلم: ${article.authorName}` : 'بقلم: مجهول';
+
+                let adminControlsHTML = isAdmin ? `
+                    <div class="border-t border-slate-700/50 mt-4 pt-3 flex justify-around items-center">
+                        <button class="edit-btn p-2 text-slate-400 hover:text-blue-400 transition-colors" data-id="${article.id}" data-category="${article.category}" title="تعديل"><svg class="pointer-events-none h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></button>
+                        <button class="delete-btn p-2 text-slate-400 hover:text-red-400 transition-colors" data-id="${article.id}" data-type="product">حذف</button>
+                    </div>
+                    <div class="mt-2">
+                         <button class="pin-btn btn-classic w-full ${article.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-black/30 text-slate-300'} flex items-center justify-center gap-1" data-id="${article.id}" data-pinned="${article.isPinned || false}"><i class="fas fa-thumbtack text-sm"></i><span>${article.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</span></button>
+                    </div>
+                    ` : '';
+
+                card.innerHTML = `
+                    ${hasImages ? `<img src="${mainImage}" alt="${article.name}" class="w-full md:w-1/3 h-48 md:h-auto object-cover">` : ''}
+                    <div class="p-5 flex flex-col flex-grow w-full ${hasImages ? 'md:w-2/3' : ''}">
+                        <h3 class="text-2xl font-bold mb-3" style="color: ${cardTitle};">${article.name}</h3>
+                        <p class="article-content mb-4 flex-grow whitespace-pre-wrap" style="color: ${cardText};">${article.description}</p>
+                         <div class="mt-auto pt-3 border-t border-slate-700/50 text-left text-sm" style="color: ${cardText}; opacity: 0.8;">
+                            ${authorText}
+                        </div>
+                        ${adminControlsHTML}
+                    </div>`;
+                productGrid.appendChild(card);
+            });
+        }
+
+        function renderWaslny(snapshot, context) {
+            const container = context === 'admin' ? waslnyList : productGrid;
+            if (!container) return;
+            container.innerHTML = '';
+            if (snapshot.empty) {
+                if (context === 'public') container.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"><p class="text-lg">لا توجد مركبات متاحة حالياً في قسم وصلني.</p></div>`;
+                return;
+            }
+            let drivers = [];
+            snapshot.forEach(doc => drivers.push({ id: doc.id, ...doc.data() }));
+            drivers.sort((a, b) => (b.isPinned || 0) - (a.isPinned || 0));
+
+            drivers.forEach(vehicle => {
+                const item = document.createElement('div');
+                const whatsappUrl = `https://wa.me/2${vehicle.phone.replace(/[^0-9]/g, '')}`;
+                if (context === 'admin') {
+                    item.className = 'p-3 border border-slate-700 rounded-lg bg-slate-800 flex justify-between items-center';
+                    item.innerHTML = `<div class="flex items-center gap-3"><img src="${vehicle.imageUrl || 'https://placehold.co/40x40/1e293b/94a3b8'}" class="w-12 h-12 rounded-full object-cover border border-slate-600"><div><p class="font-bold text-slate-200">${vehicle.driverName}</p><p class="text-sm text-slate-400">${vehicle.vehicleType}</p></div></div><div class="flex space-x-2 space-x-reverse"><button class="pin-waslny-btn p-2 ${vehicle.isPinned ? 'text-blue-400' : 'text-slate-500'} hover:text-blue-400" data-id="${vehicle.id}" data-pinned="${vehicle.isPinned || false}" title="${vehicle.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}"><svg class="pointer-events-none h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 1a1 1 0 011 1v4.586l4.707 4.707a1 1 0 01-1.414 1.414L10 10.414V16a1 1 0 11-2 0V10.414L5.707 12.707a1 1 0 01-1.414-1.414L8 7.586V2a1 1 0 011-1z" clip-rule="evenodd" /></svg></button><button class="edit-waslny-btn btn-classic bg-yellow-600/80 text-white hover:bg-yellow-600 border border-yellow-500/50" data-id="${vehicle.id}">تعديل</button><button class="delete-btn btn-classic bg-red-600/80 text-white hover:bg-red-600 border border-red-500/50" data-id="${vehicle.id}" data-type="waslny">حذف</button></div>`;
+                } else { // Public view
+                    if (currentViewMode === 'grid') {
+                        item.className = `driver-card bg-slate-800/80 border border-slate-700/50 rounded-2xl shadow-lg overflow-hidden flex flex-col ${vehicle.isPinned ? 'pinned' : ''}`;
+                        let adminControlsHTML = isAdmin ? `
+                            <div class="p-3 border-t border-slate-700/50 mt-2">
+                                <button class="pin-waslny-btn btn-classic w-full ${vehicle.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'} flex items-center justify-center gap-1" data-id="${vehicle.id}" data-pinned="${vehicle.isPinned || false}">
+                                    <i class="fas fa-thumbtack text-sm"></i>
+                                    <span>${vehicle.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</span>
+                                </button>
+                            </div>` : '';
+                        item.innerHTML = `<img src="${vehicle.imageUrl || 'https://placehold.co/600x400/1e293b/94a3b8'}" class="w-full h-48 object-cover"><div class="p-4 flex flex-col flex-grow"><h3 class="text-xl font-bold text-slate-100">${vehicle.driverName}</h3><p class="text-slate-400 flex-grow">${vehicle.vehicleType}</p><div class="grid grid-cols-2 gap-2 mt-4"><a href="tel:${vehicle.phone}" class="btn-classic flex items-center justify-center w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-md"><i class="fas fa-phone-alt ml-2"></i>اتصال</a><a href="${whatsappUrl}" target="_blank" class="btn-classic flex items-center justify-center w-full bg-green-500/20 text-green-400 hover:bg-green-500 hover:text-white border border-green-500/30 transition-colors"><i class="fab fa-whatsapp ml-2 text-lg"></i>واتساب</a></div></div>${adminControlsHTML}`;
+                    } else { // List View 
+                         item.className = `driver-card bg-slate-800/80 border border-slate-700/50 rounded-2xl shadow-lg overflow-hidden flex items-center gap-4 p-4 ${vehicle.isPinned ? 'pinned' : ''}`;
+                         let adminControlsHTML = isAdmin ? `
+                            <div class="flex-shrink-0">
+                                <button class="pin-waslny-btn btn-classic w-full ${vehicle.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'} text-xs" data-id="${vehicle.id}" data-pinned="${vehicle.isPinned || false}">
+                                    ${vehicle.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}
+                                </button>
+                            </div>` : '';
+                         item.innerHTML = `
+                            <img src="${vehicle.imageUrl || 'https://placehold.co/400x400/1e293b/94a3b8'}" class="w-20 h-20 object-cover rounded-full flex-shrink-0 border-2 border-slate-600">
+                            <div class="flex-grow">
+                                <h3 class="text-lg font-bold text-slate-100">${vehicle.driverName}</h3>
+                                <p class="text-slate-400 text-sm">${vehicle.vehicleType}</p>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2 flex-shrink-0">
+                                <a href="tel:${vehicle.phone}" class="btn-classic flex items-center justify-center bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-md"><i class="fas fa-phone-alt sm:ml-1"></i><span class="hidden sm:inline font-bold">اتصال</span></a>
+                                <a href="${whatsappUrl}" target="_blank" class="btn-classic flex items-center justify-center bg-green-500/20 text-green-400 hover:bg-green-500 hover:text-white border border-green-500/30 transition-colors"><i class="fab fa-whatsapp sm:ml-1 text-lg"></i><span class="hidden sm:inline font-bold">واتساب</span></a>
+                            </div>
+                            ${adminControlsHTML}
+                         `;
+                    }
+                }
+                container.appendChild(item);
+            });
+        }
+
+        function renderCandidates(snapshot) {
+            productGrid.innerHTML = '';
+            voteSummaryContainer.innerHTML = ''; 
+            if (snapshot.empty) {
+                productGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400"><p class="text-lg">لا يوجد مرشحون مضافون حالياً.</p></div>`;
+                voteSummaryContainer.classList.add('hidden');
+                return;
+            }
+            let candidates = [];
+            let totalVotes = 0;
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                candidates.push({ id: doc.id, ...data });
+                totalVotes += data.votes || 0;
+            });
+
+            const sortedCandidates = [...candidates].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+            const winnerText = sortedCandidates.length > 0 ? `الأعلى تصويتاً: ${sortedCandidates[0].name} (${sortedCandidates[0].votes || 0} صوت)` : 'لا توجد أصوات بعد';
+            voteSummaryContainer.innerHTML = `
+                <div class="bg-slate-800/80 border border-slate-700/50 p-5 rounded-2xl shadow-lg text-center backdrop-blur-sm">
+                    <h3 class="text-xl font-bold mb-2 text-slate-100">نتائج التصويت الحالية</h3>
+                    <p class="text-slate-400">إجمالي الأصوات: <span class="font-bold text-blue-400 text-lg ml-1">${totalVotes}</span></p>
+                    <p class="text-green-400 font-bold mt-2 bg-green-900/20 inline-block px-4 py-1.5 rounded-full border border-green-500/30">${winnerText}</p>
+                </div>
+            `;
+            voteSummaryContainer.classList.remove('hidden');
+
+            const userHasVoted = localStorage.getItem('voted_2025');
+            candidates.sort((a, b) => (b.isPinned || 0) - (a.isPinned || 0));
+
+            candidates.forEach(candidate => {
+                const card = document.createElement('div');
+                const userVotedForThis = localStorage.getItem('voted_candidate_id_2025') === candidate.id;
+                const votePercentage = totalVotes > 0 ? ((candidate.votes || 0) / totalVotes * 100).toFixed(1) : 0;
+                
+                if (currentViewMode === 'grid') {
+                    card.className = `vote-card bg-slate-800/80 rounded-2xl shadow-lg overflow-hidden p-4 flex flex-col gap-3 ${userVotedForThis ? 'voted' : ''} ${candidate.isPinned ? 'pinned' : ''}`;
+                    let voteSectionHTML = '';
+                    if (userHasVoted) {
+                        voteSectionHTML = `
+                            <div class="w-full bg-slate-900/50 p-3 rounded-xl border border-slate-700/50">
+                                <div class="flex justify-between text-sm font-bold mb-2 text-slate-300">
+                                    <span>${candidate.votes || 0} صوت</span>
+                                    <span class="text-blue-400">${votePercentage}%</span>
+                                </div>
+                                <div class="vote-bar-container">
+                                    <div class="vote-bar shadow-[0_0_10px_#3b82f6]" style="width: ${votePercentage}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        voteSectionHTML = `<button class="vote-btn btn-classic w-full bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-lg shadow-blue-900/20 font-bold py-3" data-id="${candidate.id}">صوّت الآن</button>`;
+                    }
+                    
+                    let adminControlsHTML = isAdmin ? `
+                        <div class="border-t border-slate-700/50 mt-2 pt-3">
+                            <button class="pin-candidate-btn btn-classic w-full ${candidate.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'} flex items-center justify-center gap-1" data-id="${candidate.id}" data-pinned="${candidate.isPinned || false}">
+                                <i class="fas fa-thumbtack text-sm"></i>
+                                <span>${candidate.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</span>
+                            </button>
+                        </div>` : '';
+
+                    card.innerHTML = `
+                        <div class="relative pt-[100%] overflow-hidden rounded-xl border border-slate-700/50">
+                            <img src="${candidate.imageUrl || 'https://placehold.co/600x400/1e293b/94a3b8?text=لا+توجد+صورة'}" class="absolute inset-0 w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-xl font-bold text-center text-slate-100 mt-2">${candidate.name}</h3>
+                        <p class="text-slate-400 text-sm text-center flex-grow">${candidate.info}</p>
+                        ${voteSectionHTML}
+                        ${adminControlsHTML}
+                    `;
+                } else { // List View
+                    card.className = `vote-card bg-slate-800/80 rounded-2xl shadow-lg overflow-hidden p-4 flex items-center gap-4 ${userVotedForThis ? 'voted' : ''} ${candidate.isPinned ? 'pinned' : ''}`;
+                     let voteSectionHTML = '';
+                    if (userHasVoted) {
+                        voteSectionHTML = `
+                            <div class="w-full flex-grow bg-slate-900/50 p-2 rounded-lg border border-slate-700/50">
+                                <div class="flex justify-between text-xs font-bold mb-1 text-slate-300">
+                                    <span>${candidate.votes || 0} صوت</span>
+                                    <span class="text-blue-400">${votePercentage}%</span>
+                                </div>
+                                <div class="vote-bar-container h-2">
+                                    <div class="vote-bar shadow-[0_0_5px_#3b82f6]" style="width: ${votePercentage}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        voteSectionHTML = `<button class="vote-btn btn-classic bg-blue-600/80 text-white hover:bg-blue-600 border border-blue-500/50 shadow-md flex-shrink-0 font-bold" data-id="${candidate.id}">صوّت</button>`;
+                    }
+                    let adminControlsHTML = isAdmin ? `<button class="pin-candidate-btn btn-classic text-xs ${candidate.isPinned ? 'bg-blue-900/50 text-blue-400 border border-blue-700/50' : 'bg-slate-700 text-slate-300'} flex-shrink-0" data-id="${candidate.id}" data-pinned="${candidate.isPinned || false}">${candidate.isPinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>` : '';
+                    card.innerHTML = `
+                        <img src="${candidate.imageUrl || 'https://placehold.co/400x400/1e293b/94a3b8'}" class="w-20 h-20 object-cover rounded-full flex-shrink-0 border-2 border-slate-600">
+                        <div class="flex-grow">
+                            <h3 class="text-lg font-bold text-slate-100">${candidate.name}</h3>
+                            <p class="text-slate-400 text-xs mt-1 line-clamp-2">${candidate.info}</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-2 flex-shrink-0 min-w-[120px]">
+                            ${voteSectionHTML}
+                            ${adminControlsHTML}
+                        </div>
+                    `;
+                }
+                productGrid.appendChild(card);
+            });
+        }
+
+        function renderCandidatesAdmin(snapshot) {
+            candidateList.innerHTML = ''; 
+            if (snapshot.empty) {
+                candidateList.innerHTML = `<p class="text-slate-500 text-center text-sm p-3 bg-slate-900/50 rounded-lg">لا يوجد مرشحون.</p>`;
+                return;
+            }
+            snapshot.forEach(doc => {
+                const candidate = { id: doc.id, ...doc.data() };
+                const item = document.createElement('div');
+                item.className = 'p-3 border border-slate-700 rounded-lg bg-slate-800 flex justify-between items-center';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <img src="${candidate.imageUrl || 'https://placehold.co/40x40/1e293b/94a3b8'}" class="w-12 h-12 rounded-full object-cover border border-slate-600">
+                        <div>
+                            <p class="font-bold text-slate-200">${candidate.name}</p>
+                            <p class="text-sm font-semibold text-blue-400">${candidate.votes || 0} أصوات</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2 space-x-reverse">
+                        <button class="edit-candidate-btn btn-classic bg-yellow-600/80 text-white hover:bg-yellow-600 border border-yellow-500/50" data-id="${candidate.id}">تعديل</button>
+                        <button class="delete-btn btn-classic bg-red-600/80 text-white hover:bg-red-600 border border-red-500/50" data-id="${candidate.id}" data-type="candidate">حذف</button>
+                    </div>
+                `;
+                candidateList.appendChild(item);
+            });
+        }
+
+        let newFilesToUpload = [];
+        productImageFilesInput.addEventListener('change', (event) => { newFilesToUpload.push(...Array.from(event.target.files)); renderImagePreviews(); });
+        function renderImagePreviews() {
+            const existingUrls = Array.from(imagePreviewContainer.querySelectorAll('.image-preview-item[data-url]')).map(el => el.dataset.url);
+            imagePreviewContainer.innerHTML = '';
+            existingUrls.forEach(url => imagePreviewContainer.appendChild(createImagePreviewElement(url, 'url', url)));
+            newFilesToUpload.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => imagePreviewContainer.appendChild(createImagePreviewElement(e.target.result, 'file', index));
+                reader.readAsDataURL(file);
+            });
+        }
+        function createImagePreviewElement(src, type, identifier) {
+            const item = document.createElement('div');
+            item.className = 'image-preview-item relative overflow-hidden rounded-lg border border-slate-600';
+            item.innerHTML = `<img src="${src}" class="w-full h-20 object-cover"><button type="button" class="remove-image-btn bg-red-600/90 hover:bg-red-500 text-white shadow-lg border border-red-400/50">×</button>`;
+            if (type === 'url') item.dataset.url = identifier; else item.dataset.fileIndex = identifier;
+            return item;
+        }
+        imagePreviewContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-image-btn')) {
+                const item = e.target.parentElement;
+                if (item.dataset.url) item.remove();
+                else if (item.dataset.fileIndex) { newFilesToUpload.splice(parseInt(item.dataset.fileIndex, 10), 1); renderImagePreviews(); }
+            }
+        });
+        async function uploadImage(file) {
+            if (!file) return null;
+            const formData = new FormData();
+            formData.append('key', IMAGE_UPLOAD_API_KEY);
+            formData.append('image', file);
+            const response = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: formData });
+            const result = await response.json();
+            if (result.success) return result.data.url;
+            throw new Error(`Image upload failed: ${result.error.message}`);
+        }
+
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitProductBtn.disabled = true; submitProductBtn.textContent = 'جاري الحفظ...';
+            try {
+                const uploadedUrls = await Promise.all(newFilesToUpload.map(uploadImage));
+                const existingUrls = Array.from(imagePreviewContainer.querySelectorAll('.image-preview-item[data-url]')).map(item => item.dataset.url);
+                const allImageUrls = [...existingUrls, ...uploadedUrls.filter(Boolean)];
+                const productId = e.target.productId.value;
+                const productData = { 
+                     name: productNameInput.value, 
+                     description: productDescInput.value, 
+                     images: allImageUrls, 
+                     status: isAdmin ? 'approved' : 'pending',
+                    isPinned: false,
+                };
+                
+                const category = e.target.productCategory.value;
+                productData.category = category;
+
+                if (category === 'البرامج') {
+                    productData.downloadLink = programDownloadLinkInput.value;
+                    productData.sourceLink = programSourceLinkInput.value;
+                } else if (category === 'شأن عام' || category === 'اعلام') {
+                    productData.authorName = e.target.authorName.value || '';
+                    productData.titleColor = e.target.titleColor.value;
+                    productData.contentColor = e.target.contentColor.value;
+                    productData.backgroundColor = e.target.backgroundColor.value;
+                    productData.phone = null;
+                    productData.price = null;
+                } else {
+                    productData.phone = e.target.productPhone.value;
+                    productData.price = productPriceInput.value;
+                    productData.authorName = null;
+                    productData.titleColor = null;
+                    productData.contentColor = null;
+                    productData.backgroundColor = null;
+                }
+
+                if (productId) {
+                    const productRef = doc(db, (category === 'البرامج' ? programsCollectionPath : productsCollectionPath), productId);
+                    await updateDoc(productRef, productData);
+                } else {
+                    productData.createdAt = serverTimestamp();
+                    if (category === 'البرامج') {
+                        await addDoc(programsCollection, productData);
+                    } else {
+                        productData.sold = false;
+                        await addDoc(productsCollection, productData);
+                    }
+                }
+                closeModal(productModal);
+                if (!isAdmin) showCustomAlert("تم إرسال منتجك للمراجعة وسينشر بعد الموافقة.");
+            } catch (error) { console.error("Error saving product:", error); showCustomAlert("حدث خطأ أثناء حفظ المنتج.", true);
+            } finally { submitProductBtn.disabled = false; }
+        });
+
+        waslnyApplicationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imageFile = e.target.appImage.files[0];
+            if (!imageFile) { showCustomAlert('يرجى رفع صورة.', true); return; }
+            const imageUrl = await uploadImage(imageFile);
+            const data = { driverName: e.target.appName.value, vehicleType: e.target.appVehicleType.value, phone: e.target.appPhone.value, imageUrl: imageUrl, status: 'pending', isPinned: false };
+            await addDoc(waslnyCollection, data);
+            closeModal(waslnyApplicationModal);
+            showCustomAlert('تم إرسال طلبك بنجاح، سيتم مراجعته من قبل الإدارة.');
+        });
+        
+        candidateForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = e.target.candidateId.value;
+            const imageFile = e.target.candidateImage.files[0];
+            let imageUrl = null;
+            if (imageFile) imageUrl = await uploadImage(imageFile);
+
+            const data = { 
+                 name: e.target.candidateName.value, 
+                 info: e.target.candidateInfo.value,
+            };
+            if (imageUrl) data.imageUrl = imageUrl;
+
+            if (id) {
+                await updateDoc(doc(db, candidatesCollectionPath, id), data);
+            } else {
+                data.votes = 0;
+                data.isPinned = false;
+                await addDoc(candidatesCollection, data);
+            }
+            candidateForm.reset();
+            showCustomAlert('تم حفظ بيانات المرشح بنجاح.');
+        });
+
+        async function handleDelete(button) { 
+             if (!button || !isAdmin) return; 
+             const id = button.dataset.id; 
+             const type = button.dataset.type; 
+             let collectionPath; 
+             if (type === 'product') collectionPath = productsCollectionPath; 
+             else if (type === 'waslny') collectionPath = waslnyCollectionPath; 
+             else if (type === 'candidate') collectionPath = candidatesCollectionPath; 
+             else if (type === 'program') collectionPath = programsCollectionPath; 
+             else return;
+
+             try {
+                  await deleteDoc(doc(db, collectionPath, id));
+                  showCustomAlert('تم حذف العنصر بنجاح.');
+             } catch (error) {
+                  console.error("Error deleting item:", error);
+                  showCustomAlert('حدث خطأ أثناء الحذف.', true);
+             }
+        }
+        
+        async function openEditModal(itemId, category) {
+            let docRef;
+            if (category === 'البرامج') docRef = doc(db, programsCollectionPath, itemId);
+            else docRef = doc(db, productsCollectionPath, itemId);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const itemToEdit = { id: docSnap.id, ...docSnap.data() };
+                
+                productForm.productId.value = itemToEdit.id;
+                productNameInput.value = itemToEdit.name;
+                productDescInput.value = itemToEdit.description;
+                productCategorySelect.value = category;
+                
+                updateModalForCategory(category);
+                
+                if (category === 'البرامج') {
+                    programDownloadLinkInput.value = itemToEdit.downloadLink || '';
+                    programSourceLinkInput.value = itemToEdit.sourceLink || '';
+                } else if (category === 'شأن عام' || category === 'اعلام') {
+                    authorNameInput.value = itemToEdit.authorName || '';
+                    titleColorInput.value = itemToEdit.titleColor || '#f8fafc';
+                    contentColorInput.value = itemToEdit.contentColor || '#cbd5e1';
+                    backgroundColorInput.value = itemToEdit.backgroundColor || '#1e293b';
+                } else {
+                    productPhoneInput.value = itemToEdit.phone || '';
+                    productPriceInput.value = itemToEdit.price || '';
+                }
+
+                imagePreviewContainer.innerHTML = '';
+                newFilesToUpload = [];
+                if (Array.isArray(itemToEdit.images)) {
+                    itemToEdit.images.forEach(url => {
+                        imagePreviewContainer.appendChild(createImagePreviewElement(url, 'url', url));
+                    });
+                }
+                
+                openModal(productModal);
+            } else {
+                console.error("Item not found for editing");
+                showCustomAlert("العنصر غير موجود.", true);
+            }
+        }
+
+        productGrid.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            const image = e.target.closest('.product-image');
+            if (image) {
+                const card = image.closest('.product-card');
+                const images = JSON.parse(card.dataset.images);
+                if (images.length > 0) openLightbox(images, parseInt(card.dataset.currentImageIndex));
+                return;
+            } 
+            if (button && button.classList.contains('image-nav')) {
+                const card = button.closest('.product-card');
+                const images = JSON.parse(card.dataset.images);
+                let currentIndex = parseInt(card.dataset.currentImageIndex);
+                currentIndex = button.classList.contains('next') ? (currentIndex + 1) % images.length : (currentIndex - 1 + images.length) % images.length;
+                card.querySelector('.product-image').src = images[currentIndex];
+                card.dataset.currentImageIndex = currentIndex;
+                return;
+            }
+            if (button && button.classList.contains('vote-btn')) {
+                const candidateId = button.dataset.id;
+                if (localStorage.getItem('voted_2025')) {
+                    showCustomAlert('لقد قمت بالتصويت بالفعل.', true);
+                    return;
+                }
+                try {
+                    const candidateRef = doc(db, candidatesCollectionPath, candidateId);
+                    await runTransaction(db, async (transaction) => {
+                        const sfDoc = await transaction.get(candidateRef);
+                        if (!sfDoc.exists()) { throw "Document does not exist!"; }
+                        const newVotes = (sfDoc.data().votes || 0) + 1;
+                        transaction.update(candidateRef, { votes: newVotes });
+                    });
+                    localStorage.setItem('voted_2025', 'true');
+                    localStorage.setItem('voted_candidate_id_2025', candidateId);
+                    showCustomAlert('شكراً لك، تم تسجيل صوتك بنجاح!');
+                } catch (error) {
+                    console.error("Voting transaction failed: ", error);
+                    showCustomAlert('حدث خطأ أثناء تسجيل صوتك.', true);
+                }
+                return;
+            }
+
+            if (!button || !button.dataset.id) return;
+            
+            const itemId = button.dataset.id;
+            const itemType = button.dataset.type;
+
+            if (button.classList.contains('edit-btn') && isAdmin) {
+                openEditModal(itemId, currentFilter);
+            } else if (button.classList.contains('delete-btn') && isAdmin) {
+                handleDelete(button);
+            } else if (button.classList.contains('pin-btn') && isAdmin) {
+                const collectionRef = currentFilter === 'البرامج' ? programsCollection : productsCollection;
+                const itemRef = doc(collectionRef, itemId);
+                await updateDoc(itemRef, { isPinned: !(button.dataset.pinned === 'true') });
+            } else if (button.classList.contains('mark-sold-btn') && isAdmin) {
+                const productRef = doc(db, productsCollectionPath, itemId);
+                await updateDoc(productRef, { sold: !(button.dataset.sold === 'true') });
+            } else if (button.classList.contains('pin-candidate-btn') && isAdmin) {
+                const candidateRef = doc(db, candidatesCollectionPath, itemId);
+                await updateDoc(candidateRef, { isPinned: !(button.dataset.pinned === 'true') });
+            } else if (button.classList.contains('pin-waslny-btn') && isAdmin) {
+                const waslnyRef = doc(db, waslnyCollectionPath, itemId);
+                await updateDoc(waslnyRef, { isPinned: !(button.dataset.pinned === 'true') });
+            }
+        });
+
+        if(pendingProductsList) {
+            pendingProductsList.addEventListener('click', async (e) => {
+                const button = e.target.closest('button');
+                if (!button || !isAdmin) return;
+                const id = button.dataset.id;
+                const ref = doc(db, productsCollectionPath, id);
+                if (button.classList.contains('approve-btn')) { await updateDoc(ref, { status: 'approved' }); showCustomAlert('تمت الموافقة على المنتج.'); } 
+                else if (button.classList.contains('delete-btn')) { handleDelete(button) }
+            });
+        }
+
+        pendingWaslnyList.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            if (!button || !isAdmin) return;
+            const id = button.dataset.id;
+            const ref = doc(db, waslnyCollectionPath, id);
+            if (button.classList.contains('approve-waslny-btn')) { await updateDoc(ref, { status: 'approved' }); showCustomAlert('تمت الموافقة على السائق.'); }
+            else if (button.classList.contains('delete-btn')) { handleDelete(button) }
+        });
+        
+        fabButton.addEventListener('click', () => {
+            productForm.reset(); 
+            productForm.productId.value = ''; 
+            const categoryToSet = categoriesCache.includes(currentFilter) ? currentFilter : 'جديد';
+            productCategorySelect.value = categoryToSet;
+            updateModalForCategory(categoryToSet);
+
+            if (currentFilter === 'وصلني') {
+                openModal(waslnyApplicationModal);
+            } else if (['مجلس النواب 2025', 'الأخبار'].includes(currentFilter)) {
+                // Do nothing
+            } else { 
+                openModal(productModal); 
+            }
+        });
+
+        cancelProduct.addEventListener('click', () => closeModal(productModal));
+        cancelWaslnyApplication.addEventListener('click', () => closeModal(waslnyApplicationModal));
+        
+        async function updateControlPanel() {
+            try {
+                const productsSnapshot = await getDocs(query(productsCollection));
+                if (totalProductsSpan) totalProductsSpan.textContent = productsSnapshot.size;
+                
+                const tickerSettingsRef = doc(db, settingsCollectionPath, 'ticker');
+                const tickerDoc = await getDoc(tickerSettingsRef);
+                if (tickerDoc.exists()) {
+                    const settings = tickerDoc.data();
+                    if (tickerText) tickerText.value = settings.text || '';
+                    if (tickerSpeed) tickerSpeed.value = settings.speed || 35;
+                    if (tickerSpeedValue) tickerSpeedValue.textContent = settings.speed || 35;
+                }
+
+                const headerSettingsRef = doc(db, settingsCollectionPath, 'header');
+                const headerDoc = await getDoc(headerSettingsRef);
+                if (headerDoc.exists()) {
+                    const settings = headerDoc.data();
+                    if (headerTitleTextInput) headerTitleTextInput.value = settings.title || '';
+                    if (headerTitleSizeInput) headerTitleSizeInput.value = settings.size || 30;
+                    if (headerTitleSizeValue) headerTitleSizeValue.textContent = settings.size || 30;
+                    if (headerTitleColorInput) headerTitleColorInput.value = settings.color || '#60a5fa';
+                    if (headerImagePositionInput) headerImagePositionInput.value = settings.imagePosition || 'before';
+                    if (headerImagePreview) {
+                        if (settings.imageUrl) {
+                            headerImagePreview.src = settings.imageUrl;
+                            headerImagePreview.classList.remove('hidden');
+                        } else {
+                            headerImagePreview.classList.add('hidden');
+                        }
+                    }
+                }
+
+                const promoBarSettingsRef = doc(db, settingsCollectionPath, 'promoBar');
+                const promoBarDoc = await getDoc(promoBarSettingsRef);
+                if (promoBarDoc.exists()) {
+                    const settings = promoBarDoc.data();
+                    promoBarVisibleInput.checked = settings.visible || false;
+                    promoBarTextInput.value = settings.text || '';
+                    promoBarLinkInput.value = settings.link || '';
+                    promoBarColorInput.value = settings.color || '#dc2626';
+                    promoBarSizeInput.value = settings.size || 16;
+                    promoBarSizeValue.textContent = settings.size || 16;
+                }
+
+                const popupAdRef = doc(db, settingsCollectionPath, 'popupAd');
+                const popupDoc = await getDoc(popupAdRef);
+                if (popupDoc.exists()) {
+                    const settings = popupDoc.data();
+                    popupVisibleInput.checked = settings.visible || false;
+                    popupDurationInput.value = settings.duration || 5;
+                    popupDurationValue.textContent = settings.duration || 5;
+                    if (popupImagePreview) {
+                        if (settings.imageUrl) {
+                            popupImagePreview.src = settings.imageUrl;
+                            popupImagePreview.classList.remove('hidden');
+                        } else {
+                            popupImagePreview.classList.add('hidden');
+                        }
+                    }
+                }
+                renderCategoryManagementUI();
+            } catch (error) {
+                console.error("Error updating control panel:", error);
+                showCustomAlert("حدث خطأ في تحميل بيانات لوحة التحكم.", true);
+            }
+        }
+
+        let lightboxImages = []; let currentLightboxIndex = 0;
+        function openLightbox(images, startIndex) { lightboxImages = images; currentLightboxIndex = startIndex; updateLightbox(); lightbox.classList.add('show'); }
+        function closeLightbox() { lightbox.classList.remove('show'); }
+        function updateLightbox() { lightboxImage.src = lightboxImages[currentLightboxIndex]; lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`; lightboxPrev.style.display = lightboxImages.length > 1 ? 'flex' : 'none'; lightboxNext.style.display = lightboxImages.length > 1 ? 'flex' : 'none'; }
+        lightboxPrev.addEventListener('click', () => { currentLightboxIndex = (currentLightboxIndex + 1) % lightboxImages.length; updateLightbox(); });
+        lightboxNext.addEventListener('click', () => { currentLightboxIndex = (currentLightboxIndex - 1 + lightboxImages.length) % lightboxImages.length; updateLightbox(); });
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+        navList.addEventListener('click', (e) => {
+            const button = e.target.closest('.nav-btn');
+            if (!button) return;
+
+            const category = button.dataset.category;
+            const allNavButtons = navList.querySelectorAll('.nav-btn');
+            allNavButtons.forEach(btn => btn.classList.remove('active-nav'));
+            button.classList.add('active-nav');
+            
+            // Clear search when navigating categories
+            if (quickSearchInput) quickSearchInput.value = '';
+            if (mobileSearchInput) mobileSearchInput.value = '';
+            searchResultNotice.classList.add('hidden');
+
+            currentFilter = category;
+            
+            // Show/hide logic
+            const isSpecialSection = SPECIAL_SECTIONS.includes(category);
+            
+            if (category === 'الأخبار') {
+                productGrid.classList.add('hidden');
+                voteSummaryContainer.classList.add('hidden');
+                newsContainer.classList.remove('hidden');
+                fabContainer.classList.add('hidden');
+                mainContent.style.backgroundColor = '';
+                startNewsService();
+            } else {
+                productGrid.classList.remove('hidden');
+                newsContainer.classList.add('hidden');
+                mainContent.style.backgroundColor = '';
+                setupPublicContentListener(currentFilter);
+            }
+
+            updateCategoryTicker(currentFilter);
+            mainTickerWrap.classList.toggle('hidden', currentFilter !== 'all');
+            fabContainer.classList.toggle('hidden', currentFilter === 'مجلس النواب 2025' || currentFilter === 'الأخبار');
+            
+            if (currentFilter === 'وصلني') {
+                fabIconContainer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H11a1 1 0 001-1v-5a1 1 0 00-1-1H6.707l-1.724-1.724A1 1 0 004.586 5H4a1 1 0 00-1-1zm13.5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg>`;
+                document.getElementById('fabText').textContent = 'سجل كطالب توصيل';
+            } else if (currentFilter === 'اعلام' || currentFilter === 'شأن عام' || currentFilter === 'البرامج') {
+                fabIconContainer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-2.236 9.168-5.514M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
+                document.getElementById('fabText').textContent = 'أضف موضوعاً';
+            } else {
+                fabIconContainer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>`;
+                document.getElementById('fabText').textContent = 'أضف إعلانك';
+            }
+        });
+
+        tickerSpeed.addEventListener('input', (e) => tickerSpeedValue.textContent = e.target.value);
+        saveTickerSettings.addEventListener('click', async () => {
+            const tickerSettingsRef = doc(db, settingsCollectionPath, 'ticker');
+            await setDoc(tickerSettingsRef, { text: tickerText.value, speed: tickerSpeed.value });
+            showCustomAlert('تم حفظ إعدادات الشريط الإخباري.');
+        });
+
+        headerTitleSizeInput.addEventListener('input', (e) => { headerTitleSizeValue.textContent = e.target.value; });
+        headerImageFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    headerImagePreview.src = event.target.result;
+                    headerImagePreview.classList.remove('hidden');
+                }
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        saveHeaderSettingsBtn.addEventListener('click', async () => {
+            const headerSettingsRef = doc(db, settingsCollectionPath, 'header');
+            const imageFile = headerImageFileInput.files[0];
+            let imageUrl = headerImagePreview.src;
+            if(imageFile) {
+                imageUrl = await uploadImage(imageFile);
+            } else if (!imageUrl.startsWith('https')) {
+                imageUrl = null;
+            }
+            
+            const settings = {
+                title: headerTitleTextInput.value,
+                size: headerTitleSizeInput.value,
+                color: headerTitleColorInput.value,
+                imageUrl: imageUrl,
+                imagePosition: headerImagePositionInput.value,
+            };
+            await setDoc(headerSettingsRef, settings);
+            showCustomAlert('تم حفظ إعدادات الهيدر.');
+        });
+
+        function updateAiButtonState() {
+            if(!generateAiContentBtn) return;
+            const hasContent = productDescInput.value.trim() !== '';
+            generateAiContentBtn.disabled = !hasContent;
+            aiBtnText.textContent = hasContent ? 'تحسين الوصف بالـ AI' : 'اكتب وصفاً أولاً';
+        }
+        productDescInput.addEventListener('input', updateAiButtonState);
+
+        if(generateAiContentBtn) {
+            generateAiContentBtn.addEventListener('click', async () => {
+                const currentDesc = productDescInput.value;
+                if (!currentDesc) return;
+                aiBtnIcon.classList.add('hidden'); aiBtnSpinner.classList.remove('hidden'); aiBtnText.textContent = 'جاري التحسين...'; generateAiContentBtn.disabled = true;
+                
+                const category = productCategorySelect.value;
+                let prompt;
+                if (category === 'شأن عام' || category === 'اعلام') {
+                    prompt = `أنت صحفي وخبير لغوي. أعد صياغة المقال التالي بأسلوب صحفي احترافي وجذاب، مع الحفاظ على الفكرة الأساسية. المقال الأصلي: "${currentDesc}". أرجع الإجابة كـ JSON بالصيغة التالية: {"newDescription": "المقال الجديد والمحسن"}`;
+                } else {
+                    prompt = `أنت خبير تسويق. أعد صياغة وصف المنتج التالي لجعله جذاباً وترويجياً. الوصف الأصلي: "${currentDesc}". أرجع الإجابة كـ JSON بالصيغة التالية: {"newDescription": "الوصف الجديد والمحسن"}`;
+                }
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                    const result = await response.json();
+                    let textResponse = result.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+                    const aiData = JSON.parse(textResponse);
+                    productDescInput.value = aiData.newDescription || currentDesc;
+                    showCustomAlert('تم تحسين النص بنجاح!');
+                } catch (error) { console.error("AI Generation Error:", error); showCustomAlert('فشل تحسين النص.', true);
+                } finally { aiBtnIcon.classList.remove('hidden'); aiBtnSpinner.classList.add('hidden'); updateAiButtonState(); }
+            });
+        }
+        
+        waslnyEditForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = e.target.waslnyId.value;
+            if (!id) {
+                showCustomAlert('الرجاء تحديد سائق من القائمة أولاً.', true);
+                return;
+            }
+            const imageFile = e.target.driverImage.files[0];
+            let imageUrl;
+            if (imageFile) imageUrl = await uploadImage(imageFile);
+
+            const data = {
+                driverName: e.target.driverName.value,
+                vehicleType: e.target.vehicleType.value,
+                phone: e.target.driverPhone.value,
+            };
+            if (imageUrl) data.imageUrl = imageUrl;
+
+            await updateDoc(doc(db, waslnyCollectionPath, id), data);
+            waslnyEditForm.reset();
+            showCustomAlert('تم تحديث بيانات السائق بنجاح.');
+        });
+
+        clearWaslnyFormBtn.addEventListener('click', () => waslnyEditForm.reset());
+        
+        if(waslnyList) waslnyList.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            if(!button || !isAdmin) return;
+            const id = button.dataset.id;
+            if(button.classList.contains('delete-btn')) {
+                handleDelete(button);
+            } else if (button.classList.contains('edit-waslny-btn')) {
+                const docRef = doc(db, waslnyCollectionPath, id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    waslnyEditForm.waslnyId.value = id;
+                    waslnyEditForm.driverName.value = data.driverName;
+                    waslnyEditForm.vehicleType.value = data.vehicleType;
+                    waslnyEditForm.driverPhone.value = data.phone;
+                    waslnyEditForm.scrollIntoView({ behavior: 'smooth' });
+                }
+            } else if (button.classList.contains('pin-waslny-btn')) { 
+                 await updateDoc(doc(db, waslnyCollectionPath, id), { isPinned: !(button.dataset.pinned === 'true') });
+            }
+        });
+
+        if (candidateList) candidateList.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const id = button.dataset.id;
+            if (button.classList.contains('delete-btn')) {
+                handleDelete(button);
+            } else if (button.classList.contains('edit-candidate-btn')) {
+                const docRef = doc(db, candidatesCollectionPath, id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    candidateForm.candidateId.value = id;
+                    candidateForm.candidateName.value = data.name;
+                    candidateForm.candidateInfo.value = data.info;
+                    candidateForm.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+
+        if(manageProductsBtn) manageProductsBtn.addEventListener('click', async () => {
+            const productsSnapshot = await getDocs(query(productsCollection));
+            const programsSnapshot = await getDocs(query(programsCollection));
+            
+            const products = productsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), category: doc.data().category || 'جديد' }));
+            const programs = programsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), category: 'البرامج' }));
+            
+            allProductsCache = [...products, ...programs];
+            renderProductManagementList(allProductsCache);
+            openModal(productManagementModal);
+        });
+
+        if(productSearchInput) productSearchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredProducts = allProductsCache.filter(p => p.name.toLowerCase().includes(searchTerm));
+            renderProductManagementList(filteredProducts);
+        });
+
+        function renderProductManagementList(items) {
+            productListContainer.innerHTML = '';
+            if (items.length === 0) {
+                productListContainer.innerHTML = `<p class="text-slate-500 text-center p-4">لا توجد منتجات مطابقة.</p>`;
+                return;
+            }
+            items.forEach(item => {
+                const itemType = item.category === 'البرامج' ? 'program' : 'product';
+                const itemStatus = item.status || 'approved';
+                const statusText = itemStatus === 'approved' ? 'موافق عليه' : 'قيد المراجعة';
+                const statusColor = itemStatus === 'approved' ? 'text-green-400' : 'text-yellow-400';
+
+                const element = document.createElement('div');
+                element.className = 'p-3 border border-slate-700 rounded-lg bg-slate-900/50 flex justify-between items-center';
+                element.innerHTML = `
+                    <div>
+                        <p class="font-bold text-slate-200">${item.name}</p>
+                        <p class="text-sm text-slate-400">${item.category} - <span class="${statusColor} font-bold">${statusText}</span></p>
+                    </div>
+                    <div class="flex space-x-2 space-x-reverse">
+                        <button class="edit-btn btn-classic bg-yellow-600/80 text-white hover:bg-yellow-600 border border-yellow-500/50" data-id="${item.id}" data-type="${itemType}" data-category="${item.category}">تعديل</button>
+                        <button class="delete-btn btn-classic bg-red-600/80 text-white hover:bg-red-600 border border-red-500/50" data-id="${item.id}" data-type="${itemType}">حذف</button>
+                    </div>`;
+                productListContainer.appendChild(element);
+            });
+        }
+
+        if(productListContainer) productListContainer.addEventListener('click', async (e) => {
+            const button = e.target.closest('button');
+            if (!button || !button.dataset.id) return;
+
+            const itemId = button.dataset.id;
+            const itemType = button.dataset.type;
+            const itemCategory = button.dataset.category;
+
+            if (button.classList.contains('edit-btn')) {
+                closeModal(productManagementModal);
+                openEditModal(itemId, itemCategory);
+            } else if (button.classList.contains('delete-btn')) {
+                handleDelete(button);
+            }
+        });
+
+        if(closeProductManagement) closeProductManagement.addEventListener('click', () => closeModal(productManagementModal));
+
+        function setupCategoryTickerEditor() {
+            categoryTickerSelect.addEventListener('change', (e) => {
+                const selectedCategory = e.target.value;
+                if (selectedCategory) {
+                    const settings = categoryTickersCache[selectedCategory] || { text: '', color: '#0f172a' };
+                    catTickerTextInput.value = settings.text;
+                    catTickerColorInput.value = settings.color;
+                    saveCatTickerBtn.dataset.category = selectedCategory;
+                    categoryTickerEditor.classList.remove('hidden');
+                } else {
+                    categoryTickerEditor.classList.add('hidden');
+                }
+            });
+
+            saveCatTickerBtn.addEventListener('click', async () => {
+                const category = saveCatTickerBtn.dataset.category;
+                if (category) {
+                    const text = catTickerTextInput.value;
+                    const color = catTickerColorInput.value;
+                    await setDoc(doc(db, settingsCollectionPath, category), { text, color });
+                    showCustomAlert(`تم حفظ شريط قسم "${category}".`);
+                }
+            });
+        }
+
+        function updateCategoryTicker(category) {
+            const tickerData = categoryTickersCache[category];
+            if (tickerData && tickerData.text) {
+                categoryTickerText.textContent = tickerData.text;
+                categoryTickerWrap.style.backgroundColor = tickerData.color || 'rgba(15, 23, 42, 0.9)';
+                categoryTickerWrap.classList.remove('hidden');
+            } else {
+                categoryTickerWrap.classList.add('hidden');
+            }
+        }
+        
+        promoBarSizeInput.addEventListener('input', (e) => {
+            promoBarSizeValue.textContent = e.target.value;
+        });
+
+        savePromoBarSettingsBtn.addEventListener('click', async () => {
+            const settings = {
+                visible: promoBarVisibleInput.checked,
+                text: promoBarTextInput.value,
+                link: promoBarLinkInput.value,
+                color: promoBarColorInput.value,
+                size: promoBarSizeInput.value
+            };
+            await setDoc(doc(db, settingsCollectionPath, 'promoBar'), settings);
+            showCustomAlert('تم حفظ إعدادات الشريط الترويجي.');
+        });
+        
+        specialSectionsList.addEventListener('click', (e) => {
+            const button = e.target.closest('.add-special-section-btn');
+            if (button) {
+                const newCategory = button.dataset.category;
+                categoriesCache.push(newCategory);
+                renderCategoryManagementUI();
+            }
+        });
+
+        addCategoryBtn.addEventListener('click', () => {
+            const newCategory = newCategoryNameInput.value.trim();
+            if (newCategory) {
+                categoriesCache.push(newCategory);
+                renderCategoryManagementUI();
+                newCategoryNameInput.value = '';
+            }
+        });
+
+        categoryManagementList.addEventListener('click', (e) => {
+            const button = e.target.closest('.remove-category-btn');
+            if (button) {
+                const itemToRemove = button.closest('.draggable-item');
+                const categoryToRemove = itemToRemove.dataset.category;
+                
+                categoriesCache = categoriesCache.filter(cat => cat !== categoryToRemove);
+                renderCategoryManagementUI();
+            }
+        });
+        
+        saveSectionSettingsBtn.addEventListener('click', async () => {
+            const orderedCategories = Array.from(categoryManagementList.children).map(li => {
+                 const input = li.querySelector('.category-name-input');
+                 return input.value.trim();
+            });
+            const finalCategories = ['الكل', ...orderedCategories];
+            
+            const categoriesDocRef = doc(db, settingsCollectionPath, 'categories');
+            await setDoc(categoriesDocRef, { list: finalCategories });
+
+            showCustomAlert('تم حفظ إعدادات الأقسام.');
+        });
+
+        function updateModalForCategory(category) {
+            const isArticle = (category === 'اعلام' || category === 'شأن عام');
+            const isProgram = (category === 'البرامج');
+            const isWaslny = (category === 'وصلني');
+
+            priceContainer.classList.toggle('hidden', isArticle || isProgram || isWaslny);
+            productPriceInput.required = !isArticle && !isProgram && !isWaslny;
+
+            productPhoneContainer.classList.toggle('hidden', isArticle || isProgram || isWaslny);
+            productPhoneInput.required = !isArticle && !isProgram && !isWaslny;
+            
+            programLinksContainer.classList.toggle('hidden', !isProgram);
+            programDownloadLinkInput.required = isProgram;
+
+            authorNameContainer.classList.toggle('hidden', !isArticle);
+            articleColorControls.classList.toggle('hidden', !isArticle);
+
+            if (isProgram) {
+                modalTitle.textContent = 'إضافة برنامج جديد';
+                submitProductBtn.textContent = 'إضافة البرنامج';
+                productNameLabel.textContent = 'اسم البرنامج';
+                productDescLabel.textContent = 'وصف البرنامج';
+                productDescInput.rows = 3;
+            } else if (isArticle) {
+                modalTitle.textContent = 'إضافة مقال/إعلان جديد';
+                submitProductBtn.textContent = 'إضافة المقال/الإعلان';
+                productNameLabel.textContent = 'عنوان المقال/الإعلان';
+                productDescLabel.textContent = 'محتوى المقال/الإعلان';
+                productDescInput.rows = 6;
+            } else {
+                modalTitle.textContent = 'إضافة منتج جديد';
+                submitProductBtn.textContent = 'إضافة المنتج';
+                productNameLabel.textContent = 'اسم المنتج';
+                productDescLabel.textContent = 'وصف المنتج';
+                productDescInput.rows = 3;
+            }
+        }
+
+        productCategorySelect.addEventListener('change', (e) => {
+            updateModalForCategory(e.target.value);
+        });
+
+        // --- Popup Ad Logic ---
+        function showPopup(imageUrl, duration) {
+            popupImage.src = imageUrl;
+            const progressBar = document.getElementById('popupProgressBar');
+            
+            // Reset animation to restart it
+            progressBar.style.animation = 'none';
+            void progressBar.offsetWidth; // Trigger reflow to apply the change
+            progressBar.style.animation = `countdown ${duration}s linear forwards`;
+
+            popupModal.classList.remove('hidden');
+            setTimeout(() => {
+                popupModal.classList.remove('opacity-0');
+                popupModal.querySelector('div').classList.remove('scale-95');
+            }, 10);
+            
+            localStorage.setItem('popupLastShown', Date.now());
+
+            popupTimeoutId = setTimeout(closePopup, duration * 1000);
+        }
+
+        function closePopup() {
+            if (popupTimeoutId) clearTimeout(popupTimeoutId);
+            popupModal.classList.add('opacity-0');
+            popupModal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                popupModal.classList.add('hidden');
+            }, 300);
+        }
+        
+        closePopupBtn.addEventListener('click', closePopup);
+
+        popupImageFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    popupImagePreview.src = event.target.result;
+                    popupImagePreview.classList.remove('hidden');
+                }
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        popupDurationInput.addEventListener('input', (e) => {
+            popupDurationValue.textContent = e.target.value;
+        });
+
+        savePopupSettingsBtn.addEventListener('click', async () => {
+            const popupAdRef = doc(db, settingsCollectionPath, 'popupAd');
+            const imageFile = popupImageFileInput.files[0];
+            let imageUrl = popupImagePreview.src;
+
+            try {
+                if(imageFile) {
+                    imageUrl = await uploadImage(imageFile);
+                } else if (!imageUrl.startsWith('https')) {
+                    const docSnap = await getDoc(popupAdRef);
+                    imageUrl = docSnap.exists() ? docSnap.data().imageUrl : null;
+                }
+                
+                const settings = {
+                    visible: popupVisibleInput.checked,
+                    imageUrl: imageUrl,
+                    duration: popupDurationInput.value
+                };
+
+                await setDoc(popupAdRef, settings);
+                showCustomAlert('تم حفظ إعدادات الإعلان المنبثق.');
+            } catch (error) {
+                console.error("Error saving popup settings:", error);
+                showCustomAlert("فشل حفظ إعدادات الإعلان.", true);
+            }
+        });
+
+    });
+</script>
+</body>
+</html>
